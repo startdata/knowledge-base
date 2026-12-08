@@ -50,7 +50,7 @@ cp ~/myspace/knowledge-base/_setup/notify-organize.sh ~/.claude/hooks/notify-org
 설정 후 Claude Code에서 `/hooks`를 한 번 열어 훅을 로드한다.
 
 ### 4. 성과 측정 워크플로우 스킬 (링크, 한 번만)
-impact 스킬 9개와 공통 규칙(`impact-workflow/`)은 `_setup/`에 있는 것이 원본이다. 각 Mac의 `~/.claude`는 이 원본을 링크로 가리킨다. 그래서 `git pull`만 하면 두 Mac의 스킬이 같아진다.
+impact 스킬 9개, 공통 규칙(`impact-workflow/`), 갈림길 지침(`rules/성과-갈림길.md`)은 `_setup/`에 있는 것이 원본이다. 각 Mac의 `~/.claude`는 이 원본을 링크로 가리킨다. 그래서 `git pull`만 하면 두 Mac의 스킬이 같아진다.
 ```
 sh ~/myspace/knowledge-base/_setup/install-links.sh
 ```

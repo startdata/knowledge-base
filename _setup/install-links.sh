@@ -26,3 +26,8 @@ for d in "$SRC"/skills/*/; do
   link "$SRC/skills/$name" "$HOME/.claude/skills/$name"
 done
 link "$SRC/impact-workflow" "$HOME/.claude/impact-workflow"
+mkdir -p "$HOME/.claude/rules"
+for f in "$SRC"/rules/*.md; do
+  [ -e "$f" ] || continue
+  link "$f" "$HOME/.claude/rules/$(basename "$f")"
+done
