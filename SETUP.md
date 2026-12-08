@@ -8,7 +8,7 @@
 ## 현재 상태 (집 Mac)
 - [x] GitHub private repo 생성
 - [x] 집 Mac SSH 키 등록
-- [x] clone: `~/knowledge-base`
+- [x] clone: `~/myspace/knowledge-base`
 - [x] 골격: `CLAUDE.md`, `.gitignore`, 폴더(`정리/` `세션/` `개념/` `private/`)
 - [x] 자동화: `/마무리` 커맨드 + commit 환기 훅 (설정은 `_setup/`에 백업됨)
 
@@ -22,14 +22,14 @@
 회사 Mac에서 쓰던 인증 방식(SSH 또는 HTTPS) 그대로 쓰면 된다 — SSH 키를 새로 만들 필요 없다.
 ```
 # HTTPS (회사 Mac이 HTTPS credential을 쓰는 경우)
-git clone https://github.com/startdata/knowledge-base.git ~/knowledge-base
+git clone https://github.com/startdata/knowledge-base.git ~/myspace/knowledge-base
 # 또는 SSH
-git clone git@github.com:startdata/knowledge-base.git ~/knowledge-base
+git clone git@github.com:startdata/knowledge-base.git ~/myspace/knowledge-base
 ```
 > 전제: 회사 Mac이 git 인증하는 계정이 이 repo의 **collaborator로 추가 + 초대 수락**된 상태여야 한다. clone이 되면 접근 OK. (SSH 호스트키 경고가 뜨면 `ssh-keygen -R github.com` 후 재시도)
 
 ### 2. Obsidian
-- 설치 → "Open folder as vault" → `~/knowledge-base`
+- 설치 → "Open folder as vault" → `~/myspace/knowledge-base`
 - 커뮤니티 플러그인(나중에): Spaced Repetition(복습), Obsidian Git(자동 동기화)
 
 ### 3. 자동화 트리거 설정 (★ 중요)
@@ -38,16 +38,28 @@ git clone git@github.com:startdata/knowledge-base.git ~/knowledge-base
 ```
 # /마무리 커맨드
 mkdir -p ~/.claude/commands
-cp ~/knowledge-base/_setup/마무리.md ~/.claude/commands/마무리.md
+cp ~/myspace/knowledge-base/_setup/마무리.md ~/.claude/commands/마무리.md
 
 # commit 환기 훅 스크립트
 mkdir -p ~/.claude/hooks
-cp ~/knowledge-base/_setup/notify-organize.sh ~/.claude/hooks/notify-organize.sh
+cp ~/myspace/knowledge-base/_setup/notify-organize.sh ~/.claude/hooks/notify-organize.sh
 ```
 > `/학습` 스킬은 이 repo의 `.claude/skills/`에 포함돼 있어 **clone하면 자동 적용**된다(이 프로젝트 전용). 별도 복사 불필요.
 그다음 `~/.claude/settings.json`에 훅을 등록한다 — `_setup/settings-hook.json`의 `"hooks"` 블록을 settings.json에 **병합**한다(이미 settings.json이 있으면 `hooks` 키만 추가). 경로는 `~/`를 쓰므로 사용자명 무관.
 
 설정 후 Claude Code에서 `/hooks`를 한 번 열어 훅을 로드한다.
+
+### 4. 성과 측정 워크플로우 스킬 (링크, 한 번만)
+impact 스킬 9개와 공통 규칙(`impact-workflow/`)은 `_setup/`에 있는 것이 원본이다. 각 Mac의 `~/.claude`는 이 원본을 링크로 가리킨다. 그래서 `git pull`만 하면 두 Mac의 스킬이 같아진다.
+```
+sh ~/myspace/knowledge-base/_setup/install-links.sh
+```
+- 링크가 아닌 기존 폴더는 지우지 않고 `~/.claude/link-backup-<시각>/`으로 옮긴다. 여러 번 실행해도 된다
+- 스킬 안에는 knowledge-base 경로가 없다. 기본 저장 루트는 작업 중인 코드 저장소의 `docs/성과`다(2026-12-07부터)
+- 예전 프로젝트 4개가 있는 `~/myspace/knowledge-base/성과`는 전역 CLAUDE.md에 적은 개인 저장 루트로 찾는다. 링크 스크립트와 이 개인 저장 루트가 이 위치를 전제로 하므로 저장소는 `~/myspace/knowledge-base`에 둔다
+- 스킬을 고치면 knowledge-base의 변경으로 잡힌다. 커밋·push하면 다른 Mac도 pull 뒤에 같아진다
+- `_setup/skills/`에 스킬 폴더를 새로 넣었으면 이 스크립트를 다시 실행한다
+- planning 스킬은 개발 스킬이라 링크 대상이 아니다. 성과 연동 절은 등록부 위치를 `~/.claude/impact-workflow/README.md`에서 읽는다. 그래서 2026-12-06 이후 판 planning을 한 번 옮겨 두면, 등록부를 옮겨도 다시 고칠 필요가 없다
 
 ---
 
