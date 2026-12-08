@@ -8,6 +8,13 @@
 //   sink-a|sink-b syn <행수>          : 같은 비교를 합성 행으로 (100만 행 등)
 //     환경변수: FORMAT=xlsx|csv(기본 xlsx), YIELD_MODE=none|immediate|sleep(기본 sleep), YIELD_EVERY(2000), YIELD_MS(5), KEEP=1(파일 남김)
 //   upload-sim <파일경로>             : Slack files.uploadV2 처럼 파일을 Readable 로 읽어 Buffer.concat (B2 측정)
+//   dist db <센서수> <일수> | dist syn <행수> : 계획 Phase 7. npm run build 뒤 dist 의 DownloadFileService·작성기를 그대로 불러 같은 행 스트림을 넣는다
+//     환경변수: FORMAT=xlsx|csv(기본 xlsx). 레포 루트에서 실행한다
+//   upload-sdk <파일경로>             : 2차 Phase 7. 지금 방식 — WebClient(가짜 토큰, slackApiUrl=로컬 가짜 API)의 files.uploadV2 + ReadStream
+//   upload-stream <파일경로>          : 2차 Phase 7. 새 방식 — dist 의 postFileToUploadUrl 로 로컬 업로드 주소에 보낸다
+//   upload-e2e <파일경로>             : 2차 Phase 7. dist SlackService.uploadFileAsReply 3단계 통합 시험(성공 1회 + 2단계 중 취소 1회)
+//     세 모드 모두 실제 Slack 을 부르지 않는다. 가짜 Slack(로컬 https)은 자식 프로세스(fake-server 모드)로 띄워 측정에서 뺀다.
+//     환경변수: TLS_KEY, TLS_CERT(자체 서명 인증서), NODE_TLS_REJECT_UNAUTHORIZED=0. .env.local 의 SLACK_BOT_TOKEN 은 쓰지 않는다
 require('dotenv').config({ path: '.env.local', quiet: true });
 const fs = require('fs');
 const path = require('path');
@@ -18,10 +25,12 @@ const mysqlCb = require('mysql2');
 const mb = (b) => Math.round(b / 1024 / 1024);
 let peakHeap = 0;
 let peakRss = 0;
+let peakExternal = 0;
 const sampler = setInterval(() => {
   const m = process.memoryUsage();
   if (m.heapUsed > peakHeap) peakHeap = m.heapUsed;
   if (m.rss > peakRss) peakRss = m.rss;
+  if (m.external > peakExternal) peakExternal = m.external;
 }, 5);
 
 const sensors = JSON.parse(fs.readFileSync(path.join(__dirname, 'dev-sensors.json'), 'utf-8'));
@@ -228,6 +237,56 @@ async function main() {
     return;
   }
 
+  if (mode === 'dist') {
+    const load = (p) => require(path.join(process.cwd(), 'dist', p));
+    const { DownloadFileService } = load('common/services/download-file.service.js');
+    const { CsvStreamService } = load('common/services/csv-stream.service.js');
+    const { ExcelStreamService } = load('common/services/excel-stream.service.js');
+    const { MemoryGuardService } = load('common/services/memory-guard.service.js');
+    const { TEMP_DOWNLOAD_PREFIX } = load('common/util/temp-file-name.util.js');
+    const guard = new MemoryGuardService({ get: () => undefined });
+    console.log(`메모리가드\t한계=${guard.getThresholdMb()}MB\t힙한도=${guard.getHeapLimitMb()}MB`);
+
+    const [s, e] = rangeOf(a1 === 'db' ? Number(a3) : 30);
+    const ymd = (d) => fmt(d).slice(0, 10);
+    const service = new DownloadFileService(new CsvStreamService(), new ExcelStreamService());
+    const sink = service.open({
+      baseFileName: `be865-dist-${a1}`,
+      sheetName: 'raw',
+      format: FORMAT,
+      log: { dataType: 'raw-temp', serviceType: 'LEAF_DEV', startDate: ymd(s), endDate: ymd(e) },
+    });
+    const source = a1 === 'db' ? dbRows(Number(a2), Number(a3)) : synRows(Number(a2));
+    let n = 0;
+    let r;
+    try {
+      for await (const row of source) {
+        await sink.write(row);
+        if (++n % 1000 === 0) sample();
+      }
+      r = await sink.finish();
+    } catch (err) {
+      await sink.abort(err);
+      throw err;
+    }
+    sample();
+    clearInterval(sampler);
+    const maxRss = Math.round(process.resourceUsage().maxRSS / 1024);
+    const size = mb(fs.statSync(r.filePath).size);
+    const check = r.format === 'csv' ? await verifyCsv(r.filePath, a1 === 'syn') : null;
+    const mine = () =>
+      fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith(TEMP_DOWNLOAD_PREFIX) && f.includes(`-${process.pid}.`));
+    const beforeCleanup = mine().length;
+    await r.cleanup();
+    console.log(
+      `dist(${a1} ${[a2, a3].filter(Boolean).join(' ')})\t요청=${FORMAT}\t행=${n}\t결과행=${r.rowCount}\t형식=${r.format}\t전환=${r.switchedToCsv}` +
+        `\t힙최고=${mb(peakHeap)}MB(${Math.round((peakHeap / (524 * 1048576)) * 100)}%)\tRSS최고=${mb(peakRss)}MB\tmaxRSS=${maxRss}MB\t파일=${size}MB\t시간=${Math.round((Date.now() - t0) / 1000)}s` +
+        (check ? `\tCSV행=${check.rows}(${check.rows === n ? '일치' : '불일치'})${check.ordered === null ? '' : `\t순서=${check.ordered ? '유지' : '깨짐'}`}` : '') +
+        `\t정리전파일=${beforeCleanup}\t정리후파일=${mine().length}`,
+    );
+    return;
+  }
+
   if (mode === 'upload-sim') {
     // @slack/web-api 7.14.1 dist/file-upload.js 와 같은 방식: readable 이벤트로 모두 읽어 Buffer.concat
     const buf = await new Promise((resolve, reject) => {
@@ -250,7 +309,201 @@ async function main() {
     console.log(`upload-sim\t파일=${mb(buf.length)}MB\t힙최고=${mb(peakHeap)}MB\tRSS최고=${mb(peakRss)}MB\tmaxRSS=${maxRss}MB\texternal=${mb(process.memoryUsage().external)}MB`);
     return;
   }
+  if (mode === 'fake-server') return runFakeSlackServer();
+
+  if (mode === 'upload-sdk' || mode === 'upload-stream') {
+    const size = fs.statSync(a1).size;
+    const fake = await startFakeSlack();
+    let send;
+    if (mode === 'upload-sdk') {
+      const { WebClient } = require('@slack/web-api');
+      const client = new WebClient(FAKE_TOKEN, { slackApiUrl: fake.apiUrl, retryConfig: { retries: 0 } });
+      send = () => client.files.uploadV2({ channel_id: 'C_FAKE', thread_ts: '1700000000.000100', file: fs.createReadStream(a1), filename: path.basename(a1) });
+    } else {
+      const { postFileToUploadUrl } = require(path.join(process.cwd(), 'dist/modules/slack/post-file-to-upload-url.js'));
+      send = () => postFileToUploadUrl(`${fake.baseUrl}/upload/stream`, a1, size);
+    }
+    await new Promise((r) => setTimeout(r, 200));
+    const start = process.memoryUsage();
+    peakHeap = start.heapUsed; peakRss = start.rss; peakExternal = start.external;
+    const tUp = Date.now();
+    await send();
+    sample();
+    const ms = Date.now() - tUp;
+    clearInterval(sampler);
+    const rec = await fake.report();
+    fake.stop();
+    const received = rec.uploads.reduce((n, u) => n + u.bytes, 0);
+    console.log(
+      `${mode}\t파일=${mb(size)}MB\t시작RSS=${mb(start.rss)}MB\tRSS최고=${mb(peakRss)}MB\tRSS증가=${mb(peakRss - start.rss)}MB` +
+        `\t시작external=${mb(start.external)}MB\texternal최고=${mb(peakExternal)}MB\t힙최고=${mb(peakHeap)}MB(${Math.round((peakHeap / (524 * 1048576)) * 100)}%)` +
+        `\tmaxRSS=${Math.round(process.resourceUsage().maxRSS / 1024)}MB\t업로드시간=${ms}ms\t서버수신=${received}바이트`,
+    );
+    return;
+  }
+
+  if (mode === 'upload-e2e') {
+    clearInterval(sampler);
+    const size = fs.statSync(a1).size;
+    const fileName = 'be865-e2e.csv';
+    const { Logger } = require('@nestjs/common');
+    const logs = [];
+    for (const level of ['log', 'warn', 'error']) {
+      Logger.prototype[level] = function (message) { logs.push(String(message)); };
+    }
+    const { ConfigService } = require('@nestjs/config');
+    const { WebClient } = require('@slack/web-api');
+    const { SlackService } = require(path.join(process.cwd(), 'dist/modules/slack/slack.service.js'));
+    const fake = await startFakeSlack();
+    const service = new SlackService(new ConfigService({}));
+    service.client = new WebClient(FAKE_TOKEN, { slackApiUrl: fake.apiUrl, retryConfig: { retries: 0 } });
+    const results = [];
+    const check = (name, ok, detail = '') => results.push(`${ok ? '통과' : '실패'}\t${name}${detail ? `\t${detail}` : ''}`);
+
+    let beforeCompleteCount = 0;
+    await service.uploadFileAsReply('C_FAKE', '1700000000.000100', a1, fileName, {
+      dataType: 'raw-temp',
+      beforeComplete: () => { beforeCompleteCount += 1; },
+    });
+    let rec = await fake.report();
+    const url = rec.urlCalls[0];
+    const up = rec.uploads[0];
+    const done = rec.completes[0];
+    const files = typeof done?.files === 'string' ? JSON.parse(done.files) : done?.files;
+    check('1단계 filename', url?.filename === fileName, `filename=${url?.filename}`);
+    check('1단계 length', Number(url?.length) === size, `length=${url?.length} 파일=${size}`);
+    check('2단계 Content-Type', up?.contentType === 'application/octet-stream', up?.contentType);
+    check('2단계 Content-Length', Number(up?.contentLength) === size, `Content-Length=${up?.contentLength}`);
+    check('2단계 chunked 아님', up?.transferEncoding === null, `transfer-encoding=${up?.transferEncoding}`);
+    check('2단계 Authorization 없음', up?.hasAuthorization === false);
+    check('2단계 본문 바이트 수', up?.bytes === size, `수신=${up?.bytes}`);
+    check('3단계 files', JSON.stringify(files) === JSON.stringify([{ id: 'F_FAKE1', title: fileName }]), JSON.stringify(files));
+    check('3단계 channel_id', done?.channel_id === 'C_FAKE', done?.channel_id);
+    check('3단계 thread_ts', done?.thread_ts === '1700000000.000100', done?.thread_ts);
+    check('beforeComplete 1회', beforeCompleteCount === 1, `횟수=${beforeCompleteCount}`);
+    check('로그 [업로드 시작]', logs.some((l) => l.startsWith(`[업로드 시작] dataType=raw-temp bytes=${size} `)));
+    check('로그 [업로드 완료]', logs.some((l) => l.startsWith(`[업로드 완료] dataType=raw-temp bytes=${size} durationMs=`)));
+    const successLogs = logs.splice(0);
+
+    fake.setHangUpload(true);
+    const controller = new AbortController();
+    fake.onFirstChunk(() => controller.abort());
+    beforeCompleteCount = 0;
+    const err = await service
+      .uploadFileAsReply('C_FAKE', '1700000000.000100', a1, fileName, {
+        dataType: 'raw-temp',
+        signal: controller.signal,
+        beforeComplete: () => { beforeCompleteCount += 1; },
+      })
+      .then(() => null, (e) => e);
+    rec = await fake.report();
+    check('취소: CanceledError', err?.name === 'CanceledError', `오류=${err?.name}`);
+    check('취소: 로그 [업로드 취소] stage=send', logs.some((l) => l === `[업로드 취소] dataType=raw-temp stage=send bytes=${size}`));
+    check('취소: 2단계 일부만 수신', rec.uploads.length === 2 && rec.uploads[1].bytes < size, `수신=${rec.uploads[1]?.bytes}/${size}`);
+    check('취소: 3단계 미호출', rec.completes.length === 1, `complete 호출=${rec.completes.length}`);
+    check('취소: beforeComplete 미호출', beforeCompleteCount === 0);
+    fake.stop();
+    console.log(`upload-e2e\t파일=${size}바이트(${mb(size)}MB)`);
+    for (const l of successLogs) console.log(`로그(성공)\t${l}`);
+    for (const l of logs) console.log(`로그(취소)\t${l}`);
+    for (const r of results) console.log(r);
+    if (results.some((r) => r.startsWith('실패'))) process.exitCode = 1;
+    return;
+  }
   throw new Error('알 수 없는 mode');
+}
+
+// ---- 2차 Phase 7: 가짜 Slack (로컬 https, 자식 프로세스). 실제 Slack·운영 토큰을 쓰지 않는다 ----
+const FAKE_TOKEN = 'xoxb-fake-local-test';
+
+function runFakeSlackServer() {
+  clearInterval(sampler);
+  const https = require('https');
+  const records = { urlCalls: [], uploads: [], completes: [] };
+  let hangUpload = false;
+  let seq = 0;
+  let port = 0;
+  process.on('message', (m) => {
+    if (m.cmd === 'set') hangUpload = m.hangUpload;
+    if (m.cmd === 'report') process.send({ event: 'report', records });
+  });
+  const json = (res, body) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
+  const server = https.createServer({ key: fs.readFileSync(process.env.TLS_KEY), cert: fs.readFileSync(process.env.TLS_CERT) }, (req, res) => {
+    const pathname = new URL(req.url, 'https://127.0.0.1').pathname;
+    req.on('error', () => undefined);
+    if (pathname.startsWith('/upload/')) {
+      const rec = {
+        contentType: req.headers['content-type'] ?? null,
+        contentLength: req.headers['content-length'] ?? null,
+        transferEncoding: req.headers['transfer-encoding'] ?? null,
+        hasAuthorization: 'authorization' in req.headers,
+        bytes: 0,
+      };
+      records.uploads.push(rec);
+      let first = true;
+      req.on('data', (chunk) => {
+        rec.bytes += chunk.length;
+        if (!first) return;
+        first = false;
+        process.send({ event: 'upload-first-chunk' });
+        if (hangUpload) req.pause();
+      });
+      req.on('end', () => res.writeHead(200).end(`OK - ${rec.bytes}`));
+      return;
+    }
+    let body = '';
+    req.setEncoding('utf8');
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      const isJson = (req.headers['content-type'] || '').includes('json');
+      const params = isJson ? JSON.parse(body || '{}') : Object.fromEntries(new URLSearchParams(body));
+      if (pathname === '/api/files.getUploadURLExternal') {
+        seq += 1;
+        records.urlCalls.push({ filename: params.filename, length: params.length });
+        return json(res, { ok: true, upload_url: `https://127.0.0.1:${port}/upload/${seq}`, file_id: `F_FAKE${seq}` });
+      }
+      if (pathname === '/api/files.completeUploadExternal') {
+        records.completes.push({ files: params.files, channel_id: params.channel_id, thread_ts: params.thread_ts });
+        const files = typeof params.files === 'string' ? JSON.parse(params.files) : params.files;
+        return json(res, { ok: true, files: files.map((f) => ({ id: f.id, title: f.title })) });
+      }
+      return json(res, { ok: false, error: 'unknown_method' });
+    });
+  });
+  server.listen(0, '127.0.0.1', () => {
+    port = server.address().port;
+    process.send({ event: 'ready', port });
+  });
+}
+
+async function startFakeSlack() {
+  const { fork } = require('child_process');
+  const child = fork(__filename, ['fake-server'], {
+    env: { PATH: process.env.PATH, NODE_PATH: process.env.NODE_PATH, TLS_KEY: process.env.TLS_KEY, TLS_CERT: process.env.TLS_CERT },
+    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+  });
+  let firstChunkHandler = null;
+  const waiters = [];
+  child.on('message', (m) => {
+    if (m.event === 'upload-first-chunk' && firstChunkHandler) firstChunkHandler();
+    const i = waiters.findIndex((w) => w.event === m.event);
+    if (i >= 0) waiters.splice(i, 1)[0].resolve(m);
+  });
+  const waitFor = (event) => new Promise((resolve) => waiters.push({ event, resolve }));
+  const { port } = await waitFor('ready');
+  const baseUrl = `https://127.0.0.1:${port}`;
+  return {
+    baseUrl,
+    apiUrl: `${baseUrl}/api/`,
+    setHangUpload: (v) => child.send({ cmd: 'set', hangUpload: v }),
+    onFirstChunk: (fn) => { firstChunkHandler = fn; },
+    report: async () => {
+      const p = waitFor('report');
+      child.send({ cmd: 'report' });
+      return (await p).records;
+    },
+    stop: () => child.kill(),
+  };
 }
 
 // ---- Phase 1: A/B 싱크 (계획 1-2 CSV 작성기, 1-3 엑셀 작성기, 1-5 B, 고려사항 A 를 그대로 옮김) ----
@@ -266,6 +519,7 @@ function sample() {
   const m = process.memoryUsage();
   if (m.heapUsed > peakHeap) peakHeap = m.heapUsed;
   if (m.rss > peakRss) peakRss = m.rss;
+  if (m.external > peakExternal) peakExternal = m.external;
 }
 
 async function excelYield(i) {
