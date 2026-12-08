@@ -1,0 +1,5 @@
+구현
+
+- plan.md는 승인됐습니다. plan.md의 할 일을 모두 구현해 주세요. 참고 문서는 research.md입니다.
+- 커밋하지 마세요.
+- 이 단계는 implementer 에이전트로 진행합니다. 에이전트는 effort medium으로 실행합니다.

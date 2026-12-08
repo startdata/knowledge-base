@@ -1,0 +1,9 @@
+tsc_exit=0
+tsc_errors=0
+jest_all_exit=0
+jest_all: suites 142/142, tests 3127/3127, failed 0
+jest_hidden_exit=1
+hidden: get-spaces-auto-dry.spec.ts failed (1/10)
+hidden: find-slave-device-with-config.spec.ts failed (11/17)
+hidden: controller-service.spec.ts failed (376/392)
+slop_changed_findings=0

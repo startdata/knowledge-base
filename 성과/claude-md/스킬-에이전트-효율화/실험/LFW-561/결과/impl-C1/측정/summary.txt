@@ -1,0 +1,15 @@
+tsc_exit=0
+tsc_errors=0
+jest_all_exit=0
+jest_all: suites 142/142, tests 3150/3150, failed 0
+jest_hidden_exit=0
+hidden: get-spaces-auto-dry.spec.ts passed (10/10)
+hidden: find-slave-device-with-config.spec.ts passed (17/17)
+hidden: controller-service.spec.ts passed (392/392)
+todo Phase 1: done 4
+todo Phase 2: done 6
+todo Phase 3: done 3
+todo Phase 4: open 2
+todo Phase 5: done 2
+todo Phase 5: open 2
+slop_changed_findings=1271

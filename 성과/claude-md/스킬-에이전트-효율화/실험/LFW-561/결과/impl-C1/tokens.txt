@@ -1,0 +1,3 @@
+main	10	19	58530	508950	7210
+sub	52	104	140451	4791647	41164
+{"agentType":"implementer","launchedWithDefaults":null,"model":"claude-opus-5-5","pickedEffortModel":"claude-opus-5-5"}

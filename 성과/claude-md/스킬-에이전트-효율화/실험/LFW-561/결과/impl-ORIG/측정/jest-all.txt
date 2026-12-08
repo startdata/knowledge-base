@@ -1,0 +1,391 @@
+PASS test/modules/airearth/store/store-service.spec.ts
+PASS test/modules/airearth/controller/controller-service.spec.ts
+  ● Console
+
+    console.log
+      end slaveDeviceList [ { id: 1, activateTime: 1796364867573 } ]
+
+      at ControllerService.xAllSpaceControlBySchedule (src/modules/airearth/controller/controller.service.ts:2359:15)
+
+PASS test/modules/airearth/schedule-v2/schedule-service.spec.ts
+PASS test/modules/airearth/dashboard/dashboard-service.spec.ts
+PASS test/modules/schedulers/integration-schedule/jobs/integration-schedule-job.spec.ts
+PASS test/modules/airearth/schedule/schedule-service.spec.ts
+  ● Console
+
+    console.log
+      [User monday mapped to Server 1] availability: false
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User tuesday mapped to Server 2] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User wednesday mapped to Server 3] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User thursday mapped to Server 4] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User friday mapped to Server 5] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User saturday mapped to Server 6] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User sunday mapped to Server 7] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User monday mapped to Server 1] availability: false
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User tuesday mapped to Server 2] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User wednesday mapped to Server 3] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User thursday mapped to Server 4] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User friday mapped to Server 5] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User saturday mapped to Server 6] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+    console.log
+      [User sunday mapped to Server 7] availability: true
+
+      at ScheduleService.checkAvailability (src/modules/airearth/schedule/schedule.service.ts:1042:17)
+
+PASS test/modules/airearth/auth/auth-service-module.spec.ts
+PASS test/modules/airearth/user/user-service.spec.ts
+  ● Console
+
+    console.error
+      relationCheck 실패: Error: DB error
+          at Object.<anonymous> (/private/tmp/claude-501/s/672612761309/scratchpad/exp/measure-ORIG/test/modules/airearth/user/user-service.spec.ts:1076:76)
+          at Promise.then.completed (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/utils.js:231:10)
+          at _callCircusTest (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/run.js:316:40)
+          at _runTest (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/run.js:252:3)
+          at _runTestsForDescribeBlock (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/run.js:126:9)
+          at _runTestsForDescribeBlock (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/run.js:121:9)
+          at _runTestsForDescribeBlock (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/run.js:121:9)
+          at run (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/run.js:71:3)
+          at runAndTransformResultsToJestFormat (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+          at jestAdapter (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+          at runTestInternal (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-runner/build/runTest.js:367:16)
+          at runTest (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-runner/build/runTest.js:444:34)
+          at Object.worker (/Users/seednpc31/workspace/leaf-smarthvac-unmanned-app-be/node_modules/jest-runner/build/testWorker.js:106:12)
+
+    [0m [90m 735 |[39m       [36mreturn[39m { brand[33m:[39m [36mnull[39m[33m,[39m state[33m:[39m [35m3[39m }[33m;[39m
+     [90m 736 |[39m     } [36mcatch[39m (err) {
+    [31m[1m>[22m[39m[90m 737 |[39m       console[33m.[39merror([32m'relationCheck 실패:'[39m[33m,[39m err)[33m;[39m
+     [90m     |[39m               [31m[1m^[22m[39m
+     [90m 738 |[39m       [36mreturn[39m { brand[33m:[39m [36mnull[39m[33m,[39m state[33m:[39m [35m3[39m }[33m;[39m
+     [90m 739 |[39m     }
+     [90m 740 |[39m   }[0m
+
+      at UserService.relationCheck (src/modules/airearth/user/user.service.ts:737:15)
+      at Object.<anonymous> (test/modules/airearth/user/user-service.spec.ts:1079:22)
+
+PASS test/modules/airearth/sensor/sensor-service.spec.ts
+PASS test/modules/airearth/device/device-service.spec.ts
+PASS test/modules/schedulers/timer-end-scheduler.spec.ts
+PASS test/modules/airearth/controller/controller-repository.spec.ts
+PASS test/modules/airearth/smart-energy/smart-energy-service.spec.ts
+PASS test/modules/airearth/user/user-repository.spec.ts
+PASS test/modules/airearth/auth/auth-service.spec.ts
+PASS test/modules/airearth/menu/menu-service.spec.ts
+PASS test/modules/airearth/payments/payments-service.spec.ts
+PASS test/modules/airearth/notification/notification-service.spec.ts
+PASS test/modules/schedulers/city-weather.spec.ts
+PASS test/modules/airearth/space/space-service.spec.ts
+PASS test/modules/airearth/sensor-metrics/sensor-metrics-service.spec.ts
+PASS test/modules/airearth/smart-energy/smart-energy-repository.spec.ts
+PASS test/common/services/datetime-service.spec.ts
+PASS test/common/pushNotification/pushNotification.service.spec.ts
+PASS test/modules/airearth/store/store-repository.spec.ts
+PASS test/modules/schedulers/integration-schedule/jobs/period-start-date-midnight-end-job.spec.ts
+PASS test/modules/airearth/auth/app-social-auth.spec.ts
+PASS test/modules/airearth/controller/auto-dry.service.spec.ts
+PASS test/modules/airearth/comprehensive-report/comprehensive-report-service.spec.ts
+PASS test/modules/schedulers/integration-schedule/jobs/period-end-date-midnight-end-job.spec.ts
+PASS test/modules/airearth/store/summary/summary-service.spec.ts
+PASS test/modules/schedulers/set-end-schedules-normal.spec.ts
+PASS test/modules/airearth/auth/social-link-service.spec.ts
+PASS test/modules/airearth/store/smart-lock-service.spec.ts
+PASS test/modules/airearth/report/report-service.spec.ts
+PASS test/modules/schedulers/abnormal-sensor-check.spec.ts
+  ● Console
+
+    console.log
+      ✅ SMS 발송 완료 (2개 센서 복구): 01011112222
+
+      at SchedulersService.sendNormalAlertGroupedSMS (src/modules/schedulers/schedulers.service.ts:3425:17)
+
+    console.log
+      ✅ Push Notification 적재 완료 (센서: 센서B)
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3384:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (복구 센서: 센서A)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (복구 센서: 센서A)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (복구 센서: 센서A)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (복구 센서: 센서B)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ Push Notification 적재 완료 (복구 센서: 센서A)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ SMS 발송 완료 (2개 센서 복구): 01011112222
+
+      at SchedulersService.sendNormalAlertGroupedSMS (src/modules/schedulers/schedulers.service.ts:3425:17)
+
+PASS test/modules/airearth/controller/controller-settings-service.spec.ts
+PASS test/modules/airearth/auth/auth-service-token.spec.ts
+PASS test/modules/airearth/controller/x-control-auto-dry.spec.ts
+PASS test/modules/airearth/store/smart-lock-repository.spec.ts
+PASS test/modules/airearth/store/find-slave-device-with-config.spec.ts
+PASS test/modules/airearth/dashboard/dashboard-repository.spec.ts
+PASS test/modules/airearth/favorite/favorite-service.spec.ts
+PASS test/modules/airearth/controller/controller-settings-save.spec.ts
+PASS test/modules/airearth/store/storeCityWeather.response.dto.spec.ts
+PASS test/modules/schedulers/safe-mode-operation.spec.ts
+PASS test/modules/airearth/auth/auth-repository.spec.ts
+PASS test/modules/airearth/inefficiency/inefficiency.service.spec.ts
+PASS test/modules/airearth/store/customer-center/customer-center-service.spec.ts
+PASS test/common/utils/schedule-window.util.spec.ts
+PASS test/modules/airearth/operation-inspection/operation-inspection-service.spec.ts
+PASS test/modules/schedulers/sensor-alert-notification.spec.ts
+  ● Console
+
+    console.log
+      ✅ Push Notification 적재 완료 (센서: 센서1)
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3384:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (센서: 센서1)
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3384:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (센서: 센서1)
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3384:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (센서: 센서1)
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3384:17)
+
+    console.log
+      ⚠️ Push 수신 대상 사용자 없음
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3342:15)
+
+    console.log
+      ✅ Push Notification 적재 완료 (복구 센서: 센서1)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ Push Notification 발송 완료 (복구 센서: 센서1)
+
+      at SchedulersService.sendNormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3508:17)
+
+    console.log
+      ✅ Push Notification 적재 완료 (센서: 센서1)
+
+      at SchedulersService.sendAbnormalAlertGroupedPush (src/modules/schedulers/schedulers.service.ts:3384:17)
+
+PASS test/modules/schedulers/smart-schedule-start-auto-dry.spec.ts
+PASS test/modules/airearth/reservation/reservation-service.spec.ts
+PASS test/modules/airearth/auth/zalo-auth.spec.ts
+PASS test/modules/schedulers/power-off-holiday-store-controller.spec.ts
+PASS test/modules/airearth/brand/brand-service.spec.ts
+PASS test/common/utils/user-control.util.spec.ts
+PASS test/common/redis/redis.service.spec.ts
+PASS test/modules/airearth/smart-energy/util/panel-group.util.spec.ts
+PASS test/modules/airearth/inefficiency/inefficiency-transform.spec.ts
+PASS test/modules/airearth/store/get-spaces-auto-dry.spec.ts
+PASS test/modules/airearth/auth/account-link-repository.spec.ts
+PASS test/modules/airearth/device/device-repository.spec.ts
+PASS test/modules/qr/qrcontrol/qrcontrol-service.spec.ts
+PASS test/modules/airearth/auth/apple-sub-repository.spec.ts
+PASS test/common/pushNotification/push-notification-category.spec.ts
+PASS test/modules/airearth/favorite/favorite-repository.spec.ts
+PASS test/modules/airearth/smart-energy/util/switch-power-filter.util.spec.ts
+PASS test/modules/airearth/controller/control-normal-timer-dto.spec.ts
+PASS test/modules/airearth/controller/auto-dry-setting.service.spec.ts
+PASS test/modules/airearth/schedule-v2/check-space-schedule-condition-equivalence.spec.ts
+PASS test/modules/image/image-service.spec.ts
+PASS test/common/utils/aircon-status.util.spec.ts
+PASS test/modules/airearth/dashboard/dashboard-find-brand.spec.ts
+PASS test/modules/airearth/operation-inspection/inspection-score.calculator.spec.ts
+PASS test/modules/airearth/controller/controller.controller.spec.ts
+  ● Console
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+    console.log
+      slaveId: 10, uuid: undefined
+
+      at ControllerController.updateNormalControl (src/modules/airearth/controller/controller.controller.ts:284:13)
+
+PASS test/modules/schedulers/dto/cityWeather.dto.spec.ts
+PASS test/modules/schedulers/delete-sms-user.spec.ts
+PASS test/common/redis/oauth-token-redis.service.spec.ts
+PASS test/modules/airearth/auth/verify-credentials-service.spec.ts
+PASS test/common/utils/sort-util.spec.ts
+PASS test/common/utils/apparent-temp.util.spec.ts
+PASS test/modules/airearth/store/get-spaces-controller-config.spec.ts
+PASS test/common/utils/auto-dry.util.spec.ts
+PASS test/modules/schedulers/timer-imminent-repository.spec.ts
+PASS test/modules/airearth/smart-energy/util/meter-period.util.spec.ts
+PASS test/modules/airearth/store/summary/summary-repository.spec.ts
+PASS test/modules/schedulers/dto/cityWeatherForecast.dto.spec.ts
+PASS test/modules/airearth/sensor/sensor-repository.spec.ts
+PASS test/modules/airearth/auth/merge-store-relations.spec.ts
+PASS test/modules/airearth/schedule/schedule-repository.spec.ts
+PASS test/common/pushNotification/auto-dry-failed-deeplink.spec.ts
+PASS test/common/services/create-partner-web-history.service.spec.ts
+PASS test/modules/airearth/schedule-v2/find-many-by-controller-id.spec.ts
+PASS test/modules/airearth/smart-energy/util/next-schedule.util.spec.ts
+PASS test/modules/airearth/store/customer-center/customer-center-repository.spec.ts
+PASS test/modules/airearth/auth/auth-redis.spec.ts
+PASS test/common/pushNotification/pushNotification.template.spec.ts
+PASS test/common/utils/login-type.util.spec.ts
+PASS test/modules/airearth/smart-energy/smart-energy-controller.spec.ts
+PASS test/modules/airearth/auth/app-social-dto.spec.ts
+PASS test/modules/airearth/schedule-platform/schedule-platform.service.spec.ts
+PASS test/modules/airearth/controller/controller-settings-repository.spec.ts
+PASS test/modules/airearth/store/smart-lock-cycle-dto.spec.ts
+PASS test/modules/airearth/schedule-v2/schedule-repository.spec.ts
+PASS test/modules/airearth/brand/brand-repository.spec.ts
+PASS test/modules/airearth/sensor-metrics/sensor-metrics-controller.spec.ts
+PASS test/modules/airearth/controller/x-space-controller-period-time.spec.ts
+PASS test/common/redis/notification-redis.service.spec.ts
+PASS test/modules/airearth/auth/resolve-apple-audience.spec.ts
+PASS test/modules/airearth/auth/social-provider-mapper.spec.ts
+PASS test/modules/airearth/smart-energy/update-module-setting.dto.spec.ts
+PASS test/modules/airearth/smart-energy/util/store-summary.util.spec.ts
+PASS test/modules/airearth/menu/menu-repository.spec.ts
+PASS test/modules/airearth/store/summary/get-store-summary.dto.spec.ts
+PASS test/modules/airearth/device/devices-controller.spec.ts
+PASS test/modules/airearth/sensor/sensor-controller.spec.ts
+PASS test/modules/airearth/store/summary/summary-controller.spec.ts
+PASS test/modules/airearth/store/customer-center/customer-center-controller.spec.ts
+PASS test/modules/airearth/auth/social-link-dto.spec.ts
+PASS test/modules/airearth/store/smart-lock-controller.spec.ts
+PASS test/common/constant/sensor-average.spec.ts
+PASS test/common/i18n/i18n.spec.ts
+PASS test/modules/airearth/user/updateUserSimpleInfo-dto.spec.ts
+PASS test/modules/airearth/space/space-controller.spec.ts
+PASS test/modules/airearth/sensor-metrics/sensor-metrics-repository.spec.ts
+PASS test/modules/airearth/controller/auto-dry-setting.controller.spec.ts
+PASS test/modules/airearth/sensor/excel-service.spec.ts
+PASS test/modules/airearth/auth/verify-credentials-dto.spec.ts
+PASS test/common/enum/timer-policy.enum.spec.ts
+PASS test/modules/airearth/auth/resolve-google-client-id.spec.ts
+PASS test/common/utils/fcm-token.util.spec.ts
+PASS test/modules/airearth/smart-energy/util/time-format.util.spec.ts
+PASS test/common/utils/password.util.spec.ts
+PASS test/common/utils/normalize-tel.util.spec.ts
+PASS test/modules/airearth/schedule-v2/get-store-holidays-query.dto.spec.ts
+PASS test/common/utils/air-quality-calculator.util.spec.ts
+PASS test/modules/airearth/smart-energy/util/usage-calculation.util.spec.ts
+PASS test/modules/airearth/smart-energy/util/number-format.util.spec.ts
+PASS test/common/utils/snowflake.spec.ts
+PASS test/common/enum/delete-type.enum.spec.ts
+PASS test/common/utils/to-array.util.spec.ts
+
+Test Suites: 143 passed, 143 total
+Tests:       3148 passed, 3148 total
+Snapshots:   6 passed, 6 total
+Time:        17.815 s
+Ran all test suites matching /test\/modules|test\/common/i.
+Test results written to: ../../../../../../../../Users/seednpc31/workspace/claude-md/docs/성과/claude-md/스킬-에이전트-효율화/실험/LFW-561/결과/impl-ORIG/측정/jest-all.json

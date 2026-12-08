@@ -1,0 +1,3 @@
+main	9	17	45103	393087	8198
+sub	46	92	178546	4453617	48843
+{"agentType":"planner","launchedWithDefaults":null,"model":"claude-opus-5-5","pickedEffortModel":"claude-opus-5-5"}

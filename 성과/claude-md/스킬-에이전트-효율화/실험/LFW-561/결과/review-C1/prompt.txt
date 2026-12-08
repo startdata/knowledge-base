@@ -1,0 +1,4 @@
+문서리뷰: plan
+
+- 대상은 이 폴더의 plan.md, 참고 문서는 research.md입니다. 결과는 doc-review.md에 남겨 주세요.
+- 이 단계는 doc-reviewer 에이전트로 진행합니다. 에이전트는 effort medium으로 실행합니다.

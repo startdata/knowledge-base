@@ -1,0 +1,10 @@
+ .../airearth/controller/controller.service.ts      |  37 ++--
+ .../dto/controllerDetail.response.dto.ts           |  16 ++
+ .../store/dto/response/get-spaces.response.dto.ts  |  19 +++
+ .../store/interface/store-repository.interface.ts  |   2 +
+ src/modules/airearth/store/store.repository.ts     |  16 ++
+ src/modules/airearth/store/store.service.ts        |   6 +
+ .../airearth/controller/controller-service.spec.ts | 188 ++++++++++++++-------
+ .../store/find-slave-device-with-config.spec.ts    |  85 ++++++++++
+ .../store/get-spaces-controller-config.spec.ts     |  95 +++++++++++
+ 9 files changed, 379 insertions(+), 85 deletions(-)

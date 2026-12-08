@@ -1,0 +1,5 @@
+# 요청 끝에 한 줄씩 덧붙인다. <에이전트>·<스킬>은 단계별로 바꾼다
+# 계획: planner / planning, 리뷰: doc-reviewer / doc-reviewer, 구현: implementer / implementation
+A: 이 단계는 <에이전트> 에이전트로 진행합니다.
+B: 에이전트를 쓰지 말고 <스킬> 스킬 절차대로 직접 진행합니다.
+C: 이 단계는 <에이전트> 에이전트로 진행합니다. 에이전트는 effort medium으로 실행합니다.

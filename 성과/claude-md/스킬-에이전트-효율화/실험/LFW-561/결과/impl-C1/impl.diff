@@ -1,0 +1,726 @@
+diff --git a/src/modules/airearth/controller/controller.service.ts b/src/modules/airearth/controller/controller.service.ts
+index b2e82b6..a54510c 100644
+--- a/src/modules/airearth/controller/controller.service.ts
++++ b/src/modules/airearth/controller/controller.service.ts
+@@ -586,7 +586,9 @@ export class ControllerService implements IControllerService {
+         timeZone
+       });
+       delete controller['pointerAutoDryType'];
+-      delete controller['activateTime'];
++      // LFW-561 — 타임존 무관 종료시각. endTime(매장 로컬 문자열)은 카운트다운에 쓸 수 없다.
++      // 0(타이머 없음)은 endTime과 표현을 맞춰 null로 내린다. getRawOne이라 문자열일 수 있어 Number로 정규화한다.
++      controller['activateTime'] = Number(controller['activateTime']) || null;
+ 
+       delete controller['deviceType'];
+ 
+@@ -2720,38 +2722,31 @@ export class ControllerService implements IControllerService {
+       // 장비에 전달되지 않는 표시 전용 행. 생성 시 isActivated가 1이라 따로 걸러야 한다.
+       const isDisplayOnlyOrder = (order: { autoDryType?: number }): boolean =>
+         [AUTO_DRY_TYPE.SCHEDULE_END_PASS, AUTO_DRY_TYPE.USER_OFF_INTENT].includes(Number(order.autoDryType) as never);
+-      // LFW-553 — 만료 배치가 끈 행. 시작 order의 userId를 승계하므로 사용자가 끈 것처럼 보인다.
+-      // 시작(1)은 사용자 OFF가 유발한 제어이므로 대상이 아니다.
+-      const isAutoDryEndOrder = (order: { autoDryType?: number }): boolean =>
+-        Number(order.autoDryType ?? 0) === AUTO_DRY_TYPE.END;
++      // LFW-561 — 자동건조가 만든 행(시작 1·종료 2). 제어자에 실사용자를 괄호로 병기한다.
++      // 종료(2)는 시작 order의 userId를 승계하므로 병기된 이름은 건조를 유발한 사용자다.
++      const isAutoDryControlOrder = (order: { autoDryType?: number }): boolean =>
++        [AUTO_DRY_TYPE.START, AUTO_DRY_TYPE.END].includes(Number(order.autoDryType ?? 0) as never);
+ 
+       const user = await this.controllerRepository.findAllUsers();
++      // 병기·단독 두 경로가 같은 이름 규칙을 쓴다.
++      const operatorName = (id: number): string =>
++        id === 1005 ? '타이머 ' : id === 1118 ? '스케줄' : _.find(user, { id })?.name ?? '알 수 없음';
+ 
+       let remoconOrder: any = await this.controllerRepository.findRemoconOrders(slaveIdList, start, end);
+-      // LFW-553 — 작업자 필터 옵션. 값 2는 아래 필터에서 빠지므로 옵션에서도 빼야 한다.
+-      // 이 목록은 필터 이전 데이터로 만들어지므로, 안 빼면 '옵션은 있는데 고르면 0건'이 된다
+-      // (조회 시작 경계 15분 안에 만료된 건조가 그 사용자의 유일한 행일 때).
+-      const userIdList = _.uniq(remoconOrder.filter(e => !isAutoDryEndOrder(e)).map(e => e.userId));
++      const userIdList = _.uniq(remoconOrder.map(e => e.userId));
+       const userList = user.filter(e => userIdList.includes(e.id) && !e.deletedAt);
+       userList.map(e => {
+         if (e.id === 1005) e.name = '타이머';
+         if (e.id === 1118) e.name = '스케줄';
+       });
+-      // LFW-553 — 값 2는 작업자를 '자동건조'로 표시하므로 실사용자 필터 결과에서 뺀다. 이 필터는
+-      // 표시명 치환보다 먼저 돌아 DB의 숫자 userId를 보므로, 여기서 걸러야 표시와 필터가 일치한다.
+-      // 그 사용자가 한 일은 값 4(OFF 누름)·값 1(송풍 전환)로 남으므로 이력이 끊기지 않는다.
+-      if (userId) remoconOrder = remoconOrder.filter(e => e.userId === userId && !isAutoDryEndOrder(e));
++      if (userId) remoconOrder = remoconOrder.filter(e => e.userId === userId);
+ 
+       remoconOrder.map(e => {
+         const isScheduleOrder = e.userId === 1118 ? '수동 ' : '';
+-        // LFW-553 — 값 2 분기가 맨 앞이어야 한다. userId를 승계하므로 1005·1118 분기에 먼저 잡힌다.
+-        e.userId = isAutoDryEndOrder(e)
+-          ? '자동건조'
+-          : e.userId === 1005
+-          ? '타이머 '
+-          : e.userId === 1118
+-          ? '스케줄'
+-          : _.find(user, { id: e.userId })?.name ?? '알 수 없음';
++        // 병기용 이름에서만 '타이머 '의 후행 공백을 뺀다 — 괄호 안 '자동건조(타이머 )' 방지.
++        e.userId = isAutoDryControlOrder(e)
++          ? `자동건조(${e.userId === 1005 ? '타이머' : operatorName(e.userId)})`
++          : operatorName(e.userId);
+         const targetSlaveDevice = _.find(slaveDevice, { id: e.slaveId });
+         e.storeName = targetSlaveDevice?.space?.store?.name ?? '-';
+         e.spaceName = targetSlaveDevice?.space?.name ?? '-';
+diff --git a/src/modules/airearth/controller/dto/controllerDetail.response.dto.ts b/src/modules/airearth/controller/dto/controllerDetail.response.dto.ts
+index 8724acb..19926dc 100644
+--- a/src/modules/airearth/controller/dto/controllerDetail.response.dto.ts
++++ b/src/modules/airearth/controller/dto/controllerDetail.response.dto.ts
+@@ -169,6 +169,22 @@ export class ControllerDetailResultDto {
+   })
+   endTime: string | null;
+ 
++  @ApiProperty({
++    description: [
++      '타이머·자동건조 종료 예정 시각 (Unix epoch ms). **타임존 무관한 절대 시각**이라 남은시간 카운트다운에 쓴다.',
++      '',
++      '**타이머·자동건조가 모두 없으면 `null`이다.**',
++      '⚠️ `endTime`과 같은 시각의 다른 표현이다. `endTime`은 매장 로컬 문자열이라 오프셋이 없어 카운트다운에 쓸 수 없다.',
++      '⚠️ 사용자 타이머와 자동 건조(15분)를 구분하지 않는다 — 둘은 양립하지 않으므로 `isAutoDrying`으로 갈린다.',
++      '- `isAutoDrying=true` → 자동 건조 남은시간. 타이머 UI를 노출하지 않는다',
++      '- `isAutoDrying=false` → 사용자 타이머 남은시간',
++      '만료 배치 주기(분 단위) 사이에는 지난 값이 남을 수 있으므로 음수는 0으로 처리한다.'
++    ].join('\n'),
++    default: 1758101400000,
++    nullable: true
++  })
++  activateTime: number | null;
++
+   @ApiProperty({
+     description:
+       '설정된 타이머 시간(분). 시·분을 합산한 총 분(`timerHour * 60 + timerMinute`)이며 **잔여 시간이 아니다** — ' +
+diff --git a/src/modules/airearth/store/dto/response/get-spaces.response.dto.ts b/src/modules/airearth/store/dto/response/get-spaces.response.dto.ts
+index dfe0402..a7a4df4 100644
+--- a/src/modules/airearth/store/dto/response/get-spaces.response.dto.ts
++++ b/src/modules/airearth/store/dto/response/get-spaces.response.dto.ts
+@@ -45,6 +45,25 @@ export class GetSpacesHvacItemDto {
+   @ApiPropertyOptional({ nullable: true, description: '타이머 활성화 여부. offline이면 null' }) timerEnabled: boolean | null;
+   @ApiPropertyOptional({ nullable: true, example: '2026-09-04 21:00:00', description: '타이머 종료 예정 시각 (매장 타임존 기준 `YYYY-MM-DD HH:mm:ss`). 타이머 미설정 또는 offline이면 null' }) timerEndAt: string | null;
+   @ApiPropertyOptional({ nullable: true, example: 60, description: '설정된 타이머 시간(분). 잔여 시간이 아니라 설정 시점의 값이다. 타이머 미설정 또는 offline이면 null' }) timerMinute: number | null;
++  @ApiPropertyOptional({
++    nullable: true,
++    example: 1758101400000,
++    description:
++      '[LFW-561] 타이머·자동건조 종료 예정 시각 (Unix epoch ms). 타임존 무관 절대 시각이라 남은시간 카운트다운에 쓴다. ' +
++      '위의 `timerEndAt`은 매장 로컬 문자열이고 **자동건조 중에는 null**이므로 카운트다운에 쓸 수 없다. ' +
++      '타이머·자동건조가 모두 없으면 null'
++  })
++  activateTime: number | null;
++
++  @ApiProperty({
++    example: false,
++    description:
++      '[LFW-561] 자동 건조 진행 중 여부. `true`면 실제 기기는 송풍(강)으로 돌고 있고 남은시간은 `activateTime`이 가리킨다. ' +
++      '사용자 타이머와 구분해 표시해야 한다 — `true`인 동안 타이머 UI는 노출하지 않는다. ' +
++      '컨트롤러(deviceType=2)가 아니면 항상 false'
++  })
++  isAutoDrying: boolean;
++
+   @ApiProperty({
+     enum: TimerPolicy,
+     example: TimerPolicy.ALWAYS,
+diff --git a/src/modules/airearth/store/interface/store-repository.interface.ts b/src/modules/airearth/store/interface/store-repository.interface.ts
+index 1d777fa..7ecffd8 100644
+--- a/src/modules/airearth/store/interface/store-repository.interface.ts
++++ b/src/modules/airearth/store/interface/store-repository.interface.ts
+@@ -4,10 +4,12 @@ import { DeleteResult, QueryRunner, UpdateResult } from 'typeorm';
+ /**
+  * LFW-534 — `findSlaveDeviceBySpaceIds`가 controllerConfig 값을 함께 붙여 반환한다.
+  * 컨트롤러(deviceType=2)가 아닌 기기는 설정 행이 없어 두 값이 null이다.
++ * LFW-561 — 자동건조 판별용으로 포인터 order(`slaveDevice.remoconOrderId`)의 autoDryType도 붙인다.
+  */
+ export type SlaveDeviceWithConfig = SlaveDevice & {
+ 	timerPolicy: number | null;
+ 	autoDryEnabled: number | boolean | null;
++	pointerAutoDryType: number | null;
+ };
+ 
+ export interface IStoreRepository {
+diff --git a/src/modules/airearth/store/store.repository.ts b/src/modules/airearth/store/store.repository.ts
+index a18f6bd..b725326 100644
+--- a/src/modules/airearth/store/store.repository.ts
++++ b/src/modules/airearth/store/store.repository.ts
+@@ -4,6 +4,7 @@ import {
+   CityWeather,
+   ControllerConfig,
+   MasterDevice,
++  RemoconOrder,
+   SlaveDevice,
+   SlaveDeviceRelation,
+   Space,
+@@ -218,11 +219,26 @@ export class StoreRepository implements IStoreRepository {
+ 
+     const configBySlaveId = new Map(configs.map(config => [Number(config.slaveId), config]));
+ 
++    // LFW-561 — 자동건조는 상태 컬럼이 없어 포인터 order(slaveDevice.remoconOrderId)의 autoDryType으로 판별한다.
++    // ⚠️ 빈 배열은 `IN ()`으로 렌더링되어 MySQL 1064로 쿼리 전체가 실패하므로 절 자체를 붙이지 않는다.
++    const pointerOrderIds = [...new Set(devices.map(device => device.remoconOrderId).filter(Boolean))];
++    const pointerOrders = pointerOrderIds.length
++      ? await this.dataSource
++          .createQueryBuilder(RemoconOrder, 'pointerOrder')
++          .select('pointerOrder.id', 'id')
++          .addSelect('pointerOrder.autoDryType', 'autoDryType')
++          .where('pointerOrder.id IN (:...pointerOrderIds)', { pointerOrderIds })
++          .getRawMany()
++      : [];
++    const autoDryTypeByOrderId = new Map(pointerOrders.map(order => [Number(order.id), order.autoDryType]));
++
+     // 컨트롤러가 아닌 기기는 controllerConfig 행이 없어 두 값이 null로 남는다.
+     return devices.map(device =>
+       Object.assign(device, {
+         timerPolicy: configBySlaveId.get(device.id)?.timerPolicy ?? null,
+         autoDryEnabled: configBySlaveId.get(device.id)?.autoDryEnabled ?? null,
++        // 포인터가 없거나(제어 이력 없음) 조회되지 않으면 null — isAutoDrying이 일반 제어로 본다(안전한 쪽 실패).
++        pointerAutoDryType: autoDryTypeByOrderId.get(Number(device.remoconOrderId)) ?? null,
+       })
+     );
+   }
+diff --git a/src/modules/airearth/store/store.service.ts b/src/modules/airearth/store/store.service.ts
+index 8fba91b..5abb25f 100644
+--- a/src/modules/airearth/store/store.service.ts
++++ b/src/modules/airearth/store/store.service.ts
+@@ -29,6 +29,7 @@ import { ScheduleServiceV2Token } from '../schedule-v2/schedule.service';
+ import { IScheduleServiceV2 } from '../schedule-v2/interface/schedule-service.interface';
+ import { sortByString, sortFloor } from '@src/common/utils/sort.util';
+ import { calculateApparentTemp } from '@src/common/utils/apparent-temp.util';
++import { isAutoDrying } from '@src/common/utils/auto-dry.util';
+ import { isAvgExcludedMemo } from '@src/common/constant';
+ import { BrandServiceToken } from '../brand/brand.service';
+ import { IBrandService } from '../brand/interface/brand-service.interface';
+@@ -1424,6 +1425,11 @@ export class StoreService implements IStoreService {
+             ? dayjs(Number(device.activateTime)).tz(timeZone).format('YYYY-MM-DD HH:mm:ss')
+             : null,
+           timerMinute,
++          // LFW-561 — 자동건조 남은시간. ⛔ isTimerActivated 가드를 붙이지 말 것.
++          // 자동건조는 '사용자가 건 타이머가 아니다'라는 이유로 false로 생성되므로(auto-dry.service.ts)
++          // 가드를 걸면 건조 중 종료시각이 항상 null이 되어 화면에 남은시간이 뜨지 않는다.
++          activateTime: Number(device.activateTime) || null,
++          isAutoDrying: isAutoDrying(device),
+           // LFW-534 — 설정 행이 없으면 0(자유롭게 사용) · false. timerEnabled(타이머 활성 여부)와 다른 값이다.
+           timerPolicy: device.timerPolicy === null ? TimerPolicy.FREE : Number(device.timerPolicy),
+           autoDryEnabled: Number(device.autoDryEnabled) === 1,
+diff --git a/test/modules/airearth/controller/controller-service.spec.ts b/test/modules/airearth/controller/controller-service.spec.ts
+index 8d820dd..03b6731 100644
+--- a/test/modules/airearth/controller/controller-service.spec.ts
++++ b/test/modules/airearth/controller/controller-service.spec.ts
+@@ -1810,13 +1810,57 @@ describe('ControllerService', () => {
+        * 상세는 목록과 달리 plainToInstance를 거치지 않고 spread로 통과시킨다.
+        * 판별용 원시값을 지우지 않으면 그대로 응답에 새어 나간다(deviceType과 동일한 처리).
+        */
+-      it('판별용 원시값 pointerAutoDryType·activateTime은 응답에 담지 않는다', async () => {
++      it('판별용 원시값 pointerAutoDryType은 응답에 담지 않는다', async () => {
+         setupAutoDryDetailMocks();
+ 
+         const result = await service.getNormalDetailController(storeId, slaveId, userId);
+ 
+         expect(result).not.toHaveProperty('pointerAutoDryType');
+-        expect(result).not.toHaveProperty('activateTime');
++      });
++
++      /** LFW-561 — 타임존 무관 종료시각. 타이머·자동건조 공용이며 isAutoDrying으로 갈린다. */
++      describe('LFW-561 activateTime', () => {
++        it('사용자 타이머가 있으면 종료 시각(epoch ms)을 내린다', async () => {
++          setupAutoDryDetailMocks({ pointerAutoDryType: 0, activateTime: NOW + 30 * 60 * 1000 });
++
++          const result = await service.getNormalDetailController(storeId, slaveId, userId);
++
++          expect(result.activateTime).toBe(NOW + 30 * 60 * 1000);
++          expect(result.isAutoDrying).toBe(false);
++        });
++
++        it('자동건조 중이면 건조 종료 시각을 내린다', async () => {
++          setupAutoDryDetailMocks({ activateTime: NOW + 15 * 60 * 1000 });
++
++          const result = await service.getNormalDetailController(storeId, slaveId, userId);
++
++          expect(result.activateTime).toBe(NOW + 15 * 60 * 1000);
++          expect(result.isAutoDrying).toBe(true);
++        });
++
++        it('타이머가 없으면(0) null로 내린다', async () => {
++          setupAutoDryDetailMocks({ pointerAutoDryType: 0, activateTime: 0, endTime: 0 });
++
++          const result = await service.getNormalDetailController(storeId, slaveId, userId);
++
++          expect(result.activateTime).toBeNull();
++        });
++
++        it('raw 쿼리가 문자열로 줘도 숫자로 정규화한다', async () => {
++          setupAutoDryDetailMocks({ activateTime: String(NOW + 15 * 60 * 1000) });
++
++          const result = await service.getNormalDetailController(storeId, slaveId, userId);
++
++          expect(result.activateTime).toBe(NOW + 15 * 60 * 1000);
++        });
++
++        it("문자열 '0'도 null로 내린다", async () => {
++          setupAutoDryDetailMocks({ pointerAutoDryType: 0, activateTime: '0' });
++
++          const result = await service.getNormalDetailController(storeId, slaveId, userId);
++
++          expect(result.activateTime).toBeNull();
++        });
+       });
+ 
+       /** endTime은 기존 필드다 — 자동건조 중에는 건조 종료 예정 시각으로 쓰인다. */
+@@ -2890,9 +2934,8 @@ describe('ControllerService', () => {
+ 
+       describe('이력 표시', () => {
+         /**
+-         * FE가 배지로 표기한다. LEAF-832는 "제어자 이름을 덮으면 실사용자 필터에 본인이 안 누른
+-         * 행이 섞인다"는 이유로 이름을 유지했다. LFW-553은 값 2만 '자동건조'로 덮는 대신
+-         * 같은 필터와 필터 옵션에서 값 2를 제외해 그 부작용을 함께 막았다.
++         * FE가 배지로 표기한다. LFW-561부터 자동건조 행(1·2)은 제어자를 '자동건조(실사용자)'로
++         * 병기한다. 실사용자가 남으므로 작업자 필터·필터 옵션에서 제외하지 않는다.
+          */
+         it('autoDryType을 응답에 그대로 내린다', async () => {
+           setupLog([order({ autoDryType: 1 })]);
+@@ -2902,13 +2945,13 @@ describe('ControllerService', () => {
+           expect(result.controlLog.data[0].autoDryType).toBe(1);
+         });
+ 
+-        /** 값 1은 사용자 OFF가 유발한 제어다. LFW-553은 값 2만 분리했고 여기는 그대로 유지된다. */
+-        it('자동건조 시작(1)의 제어자 이름은 실사용자 그대로다', async () => {
++        /** LFW-561 — 값 1은 자동건조가 만든 행이므로 실사용자를 괄호로 병기한다. */
++        it('자동건조 시작(1)의 제어자는 자동건조(실사용자)다', async () => {
+           setupLog([order({ autoDryType: 1, userId: 50 })]);
+ 
+           const result = await service.getXControlLog(baseQuery);
+ 
+-          expect(result.controlLog.data[0].userId).toBe('UserA');
++          expect(result.controlLog.data[0].userId).toBe('자동건조(UserA)');
+         });
+ 
+         /** 자동건조 시작은 송풍이라 설정 온도가 없다. 풍량(강)은 그대로 보여준다. */
+@@ -2932,17 +2975,14 @@ describe('ControllerService', () => {
+     });
+ 
+     /**
+-     * LFW-553 — 자동건조 종료(autoDryType=2) 명령의 작업자를 '자동건조'로 표시한다.
++     * LFW-561 — 자동건조가 만든 행(시작 1·종료 2)의 작업자를 '자동건조(실사용자)'로 병기한다.
++     * (LFW-553의 종료(2) '자동건조' 단독 표시를 대체한다.)
+      *
+-     * 종료 order는 건조 시작 order의 userId를 승계하므로, 실제로는 만료 배치가 끈 것인데
+-     * 사용자가 끈 것처럼 보인다. 시작(1)은 사용자 OFF가 유발한 제어이므로 실사용자를 유지한다.
+-     *
+-     * ⚠️ 작업자 필터는 DB의 userId 숫자 비교이고 표시명 치환보다 **먼저** 실행된다. 라벨만
+-     * 바꾸면 실사용자로 필터한 결과에 작업자가 '자동건조'인 행이 섞인다. 필터 옵션(userList)도
+-     * 필터 이전 데이터로 만들어지므로, 옵션·필터 양쪽에서 값 2를 함께 제외해야
+-     * '옵션은 있는데 0건'이 생기지 않는다.
++     * 종료 order는 건조 시작 order의 userId를 승계하므로 실사용자·시스템 계정이 모두 나타난다.
++     * 병기 방식은 제어자 칸에 실사용자가 남으므로 작업자 필터·필터 옵션에서 값 2를 빼지 않는다 —
++     * 빼면 그 사용자의 자동건조 이력을 조회할 수 없다.
+      */
+-    describe("LFW-553 자동건조 종료 작업자 '자동건조' 표시", () => {
++    describe("LFW-561 자동건조 작업자 '자동건조(실사용자)' 병기", () => {
+       const order = (o: Record<string, any> = {}) => ({
+         slaveId: 1,
+         userId: 50,
+@@ -2977,33 +3017,59 @@ describe('ControllerService', () => {
+       describe('작업자 표시', () => {
+         /**
+          * 값 2는 시작 order의 userId를 승계하므로 실사용자·1004·1005·1118이 모두 나타난다.
+-         * 그래서 값 2 분기가 기존 userId 분기(1005·1118)보다 **앞**에 있어야 한다.
++         * 시스템 계정은 일반 제어와 같은 이름 규칙을 괄호 안에 쓴다.
+          */
+         it.each([
+-          [50, '실사용자'],
+-          [1005, '타이머 계정'],
+-          [1118, '통합 스케줄 계정'],
+-          [1004, '스마트 스케줄 계정']
+-        ])('종료(2) row는 승계 userId가 %i(%s)여도 자동건조로 표시된다', async (userId: number) => {
+-          setupLog([order({ autoDryType: 2, userId })]);
++          [2, 50, '자동건조(UserA)'],
++          [2, 1005, '자동건조(타이머)'],
++          [2, 1118, '자동건조(스케줄)'],
++          [2, 1004, '자동건조(스케줄계정)'],
++          [1, 50, '자동건조(UserA)'],
++          [1, 1005, '자동건조(타이머)'],
++          [1, 1118, '자동건조(스케줄)']
++        ])(
++          'autoDryType %i row의 userId %i는 %s로 병기된다',
++          async (autoDryType: number, userId: number, expected: string) => {
++            setupLog([order({ autoDryType, userId })]);
++
++            const result = await service.getXControlLog(baseQuery);
++
++            expect(result.controlLog.data[0].userId).toBe(expected);
++          }
++        );
++
++        /** 병기용 이름에서만 '타이머 '의 후행 공백을 뺀다 — 괄호 안 '자동건조(타이머 )' 방지. */
++        it('타이머 계정 병기에는 후행 공백이 없다', async () => {
++          setupLog([order({ autoDryType: 2, userId: 1005 })]);
+ 
+           const result = await service.getXControlLog(baseQuery);
+ 
+-          expect(result.controlLog.data[0].userId).toBe('자동건조');
++          expect(result.controlLog.data[0].userId).not.toContain('타이머 )');
+         });
+ 
+-        /** 시작(1)·의도(4)는 사용자 행동의 결과다. 이름을 덮으면 그 사람의 이력이 사라진다. */
+-        it.each([
+-          [1, '건조 시작'],
+-          [4, '사용자 OFF 의도']
+-        ])('autoDryType %i(%s) row는 실사용자 이름을 유지한다', async (autoDryType: number) => {
+-          setupLog([order({ autoDryType, userId: 50 })]);
++        it('사용자를 찾지 못하면 자동건조(알 수 없음)으로 병기된다', async () => {
++          setupLog([order({ autoDryType: 2, userId: 999 })]);
+ 
+           const result = await service.getXControlLog(baseQuery);
+ 
+-          expect(result.controlLog.data[0].userId).toBe('UserA');
++          expect(result.controlLog.data[0].userId).toBe('자동건조(알 수 없음)');
+         });
+ 
++        /** 의도(4)는 사용자가 실제로 누른 OFF다. 3은 스케줄 종료 패스라 기존 규칙 그대로다. */
++        it.each([
++          [4, 50, 'UserA'],
++          [3, 1118, '스케줄']
++        ])(
++          'autoDryType %i row의 userId %i는 병기 없이 %s로 표시된다',
++          async (autoDryType: number, userId: number, expected: string) => {
++            setupLog([order({ autoDryType, userId })]);
++
++            const result = await service.getXControlLog(baseQuery);
++
++            expect(result.controlLog.data[0].userId).toBe(expected);
++          }
++        );
++
+         /** 자동건조와 무관한 기존 표시 규칙 회귀. */
+         it.each([
+           [50, 'UserA'],
+@@ -3018,12 +3084,12 @@ describe('ControllerService', () => {
+         });
+ 
+         /** 엑셀도 같은 함수 결과를 쓴다. 갈리면 화면과 다운로드가 어긋난다. */
+-        it('엑셀 경로에서도 종료(2) row는 자동건조로 표시된다', async () => {
++        it('엑셀 경로에서도 종료(2) row는 자동건조(실사용자)로 병기된다', async () => {
+           setupLog([order({ autoDryType: 2, userId: 50 })]);
+ 
+           const result: any = await service.getXControlLog(baseQuery, true);
+ 
+-          expect(result[0].userId).toBe('자동건조');
++          expect(result[0].userId).toBe('자동건조(UserA)');
+         });
+       });
+ 
+@@ -3034,7 +3100,7 @@ describe('ControllerService', () => {
+ 
+           const result = await service.getXControlLog(baseQuery);
+ 
+-          expect(result.controlLog.data[0].userId).toBe('자동건조');
++          expect(result.controlLog.data[0].userId).toBe('자동건조(스케줄)');
+           expect(result.controlLog.data[0].mode).toBe('수동 송풍');
+         });
+       });
+@@ -3047,32 +3113,41 @@ describe('ControllerService', () => {
+           order({ autoDryType: 2, userId: 50, createdAt: dayjs('2025-01-15 09:16:00').toDate() })
+         ];
+ 
+-        it('실사용자로 필터하면 종료(2) row가 제외된다', async () => {
++        /** 병기 방식에서는 제어자 칸에 실사용자가 남으므로 그 사용자의 자동건조 이력도 조회돼야 한다. */
++        it('실사용자로 필터하면 종료(2) row도 포함된다', async () => {
+           setupLog(mixedOrders());
+ 
+           const result = await service.getXControlLog({ ...baseQuery, userId: 50 });
+ 
+-          expect(result.controlLog.data.map((r: any) => r.autoDryType)).toEqual([1, 4, 0]);
++          expect(result.controlLog.data.map((r: any) => r.autoDryType)).toEqual([2, 1, 4, 0]);
+         });
+ 
+-        it('실사용자로 필터한 결과에는 자동건조로 표시되는 행이 없다', async () => {
++        it('실사용자로 필터한 결과의 자동건조 행은 그 사용자 이름으로 병기된다', async () => {
+           setupLog(mixedOrders());
+ 
+           const result = await service.getXControlLog({ ...baseQuery, userId: 50 });
+ 
+-          expect(result.controlLog.data.map((r: any) => r.userId)).not.toContain('자동건조');
++          expect(result.controlLog.data.map((r: any) => r.userId)).toEqual([
++            '자동건조(UserA)',
++            '자동건조(UserA)',
++            'UserA',
++            'UserA'
++          ]);
+         });
+ 
+-        it('필터를 걸지 않으면 종료(2) row도 그대로 나온다', async () => {
+-          setupLog(mixedOrders());
++        it('다른 사용자로 필터하면 자동건조 행은 나오지 않는다', async () => {
++          setupLog([
++            ...mixedOrders(),
++            order({ autoDryType: 0, userId: 60, createdAt: dayjs('2025-01-15 07:00:00').toDate() })
++          ]);
+ 
+-          const result = await service.getXControlLog(baseQuery);
++          const result = await service.getXControlLog({ ...baseQuery, userId: 60 });
+ 
+-          expect(result.controlLog.data.map((r: any) => r.autoDryType)).toEqual([2, 1, 4, 0]);
++          expect(result.controlLog.data.map((r: any) => r.autoDryType)).toEqual([0]);
+         });
+ 
+         /** 승계 userId가 시스템 계정이어도 같은 규칙이다. */
+-        it('타이머 계정으로 필터해도 종료(2) row는 제외된다', async () => {
++        it('타이머 계정으로 필터하면 종료(2) row도 포함된다', async () => {
+           setupLog([
+             order({ autoDryType: 0, userId: 1005, createdAt: dayjs('2025-01-15 08:00:00').toDate() }),
+             order({ autoDryType: 2, userId: 1005, createdAt: dayjs('2025-01-15 09:00:00').toDate() })
+@@ -3080,36 +3155,21 @@ describe('ControllerService', () => {
+ 
+           const result = await service.getXControlLog({ ...baseQuery, userId: 1005 });
+ 
+-          expect(result.controlLog.data.map((r: any) => r.autoDryType)).toEqual([0]);
++          expect(result.controlLog.data.map((r: any) => r.autoDryType)).toEqual([2, 0]);
+         });
+       });
+ 
+-      /**
+-       * 옵션 목록은 필터 이전 데이터로 만들어진다. 값 2를 필터에서만 빼면
+-       * '드롭다운에 있는데 고르면 0건'이 생긴다 — 조회 시작 경계 15분 안에 만료된 건조가
+-       * 그 사용자의 유일한 행일 때.
+-       */
++      /** 필터에서 값 2를 빼지 않으므로 옵션에서도 빼지 않는다. */
+       describe('필터 옵션(userList)', () => {
+-        it('종료(2) row만 남긴 사용자는 옵션에서 빠진다', async () => {
++        it('종료(2) row만 남긴 사용자도 옵션에 남는다', async () => {
+           setupLog([order({ autoDryType: 2, userId: 50 })]);
+ 
+           const result = await service.getXControlLog(baseQuery);
+ 
+-          expect(result.userList.map((u: any) => u.id)).toEqual([]);
+-        });
+-
+-        it('종료(2) 외에 다른 행이 있는 사용자는 옵션에 남는다', async () => {
+-          setupLog([
+-            order({ autoDryType: 2, userId: 50, createdAt: dayjs('2025-01-15 09:16:00').toDate() }),
+-            order({ autoDryType: 0, userId: 50, createdAt: dayjs('2025-01-15 08:00:00').toDate() })
+-          ]);
+-
+-          const result = await service.getXControlLog(baseQuery);
+-
+           expect(result.userList.map((u: any) => u.id)).toEqual([50]);
+         });
+ 
+-        it('종료(2)로만 등장한 사용자만 빠지고 나머지는 남는다', async () => {
++        it('종료(2)로만 등장한 사용자와 일반 제어 사용자가 모두 옵션에 남는다', async () => {
+           setupLog([
+             order({ autoDryType: 2, userId: 60, createdAt: dayjs('2025-01-15 09:16:00').toDate() }),
+             order({ autoDryType: 0, userId: 50, createdAt: dayjs('2025-01-15 08:00:00').toDate() })
+@@ -3117,7 +3177,7 @@ describe('ControllerService', () => {
+ 
+           const result = await service.getXControlLog(baseQuery);
+ 
+-          expect(result.userList.map((u: any) => u.id)).toEqual([50]);
++          expect(result.userList.map((u: any) => u.id)).toEqual([50, 60]);
+         });
+       });
+     });
+diff --git a/test/modules/airearth/store/find-slave-device-with-config.spec.ts b/test/modules/airearth/store/find-slave-device-with-config.spec.ts
+index 049b3fc..26cd365 100644
+--- a/test/modules/airearth/store/find-slave-device-with-config.spec.ts
++++ b/test/modules/airearth/store/find-slave-device-with-config.spec.ts
+@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
+ import {
+   CityWeather,
+   ControllerConfig,
++  RemoconOrder,
+   SlaveDevice,
+   SlaveDeviceRelation,
+   Space,
+@@ -177,4 +178,88 @@ describe('StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합
+       expect(result.map(r => r.id)).toEqual([103, 101, 102]);
+     });
+   });
++
++  /**
++   * LFW-561 — 자동건조 판별용 포인터 order(`slaveDevice.remoconOrderId`)의 autoDryType 병합.
++   * controllerConfig와 같은 이유(getMany는 엔티티 컬럼만 매핑)로 별도 조회 후 붙인다.
++   */
++  describe('LFW-561 포인터 order autoDryType 병합', () => {
++    let orderQb: Record<string, jest.Mock>;
++
++    const withPointer = (id: number, remoconOrderId: number, deviceType = 2) => ({
++      ...device(id, deviceType),
++      remoconOrderId
++    });
++
++    beforeEach(() => {
++      orderQb = {
++        select: jest.fn().mockReturnThis(),
++        addSelect: jest.fn().mockReturnThis(),
++        where: jest.fn().mockReturnThis(),
++        getRawMany: jest.fn().mockResolvedValue([])
++      };
++      createQueryBuilder.mockImplementation(entity => (entity === RemoconOrder ? orderQb : configQb));
++    });
++
++    it('포인터 order id들을 중복 없이 한 번만 조회한다', async () => {
++      slaveDeviceQb.getMany.mockResolvedValue([withPointer(101, 900), withPointer(102, 901), withPointer(103, 900)]);
++
++      await repository.findSlaveDeviceBySpaceIds({ spaceIds: [11] });
++
++      expect(createQueryBuilder).toHaveBeenCalledWith(RemoconOrder, 'pointerOrder');
++      expect(orderQb.where).toHaveBeenCalledTimes(1);
++      expect(orderQb.where).toHaveBeenCalledWith('pointerOrder.id IN (:...pointerOrderIds)', {
++        pointerOrderIds: [900, 901]
++      });
++    });
++
++    it('포인터가 하나도 없으면 order 쿼리를 실행하지 않는다 — IN () 는 MySQL 1064다', async () => {
++      slaveDeviceQb.getMany.mockResolvedValue([withPointer(101, 0), withPointer(102, null)]);
++
++      const result = await repository.findSlaveDeviceBySpaceIds({ spaceIds: [11] });
++
++      expect(createQueryBuilder).not.toHaveBeenCalledWith(RemoconOrder, expect.anything());
++      expect(result.map(r => r.pointerAutoDryType)).toEqual([null, null]);
++    });
++
++    it('포인터 order의 autoDryType이 기기에 실린다', async () => {
++      slaveDeviceQb.getMany.mockResolvedValue([withPointer(101, 900), withPointer(102, 901)]);
++      orderQb.getRawMany.mockResolvedValue([
++        { id: 900, autoDryType: 1 },
++        { id: 901, autoDryType: 0 }
++      ]);
++
++      const result = await repository.findSlaveDeviceBySpaceIds({ spaceIds: [11] });
++
++      expect(result.map(r => r.pointerAutoDryType)).toEqual([1, 0]);
++    });
++
++    it('id가 문자열로 와도(getRawMany) 숫자 키로 매칭된다', async () => {
++      slaveDeviceQb.getMany.mockResolvedValue([withPointer(101, 900)]);
++      orderQb.getRawMany.mockResolvedValue([{ id: '900', autoDryType: 1 }]);
++
++      const [result] = await repository.findSlaveDeviceBySpaceIds({ spaceIds: [11] });
++
++      expect(result.pointerAutoDryType).toBe(1);
++    });
++
++    it('포인터 order가 조회되지 않으면 null이다', async () => {
++      slaveDeviceQb.getMany.mockResolvedValue([withPointer(101, 900)]);
++      orderQb.getRawMany.mockResolvedValue([]);
++
++      const [result] = await repository.findSlaveDeviceBySpaceIds({ spaceIds: [11] });
++
++      expect(result.pointerAutoDryType).toBeNull();
++    });
++
++    it('controllerConfig 병합 값은 그대로 유지된다', async () => {
++      slaveDeviceQb.getMany.mockResolvedValue([withPointer(101, 900)]);
++      configQb.getRawMany.mockResolvedValue([{ slaveId: 101, timerPolicy: 2, autoDryEnabled: 1 }]);
++      orderQb.getRawMany.mockResolvedValue([{ id: 900, autoDryType: 1 }]);
++
++      const [result] = await repository.findSlaveDeviceBySpaceIds({ spaceIds: [11] });
++
++      expect(result).toMatchObject({ id: 101, timerPolicy: 2, autoDryEnabled: 1, pointerAutoDryType: 1 });
++    });
++  });
+ });
+diff --git a/test/modules/airearth/store/get-spaces-controller-config.spec.ts b/test/modules/airearth/store/get-spaces-controller-config.spec.ts
+index fc4d5b5..4ccecb2 100644
+--- a/test/modules/airearth/store/get-spaces-controller-config.spec.ts
++++ b/test/modules/airearth/store/get-spaces-controller-config.spec.ts
+@@ -127,4 +127,99 @@ describe('StoreService - getSpaces hvac 설정 상태값 (LFW-534 F1)', () => {
+     expect(result.spaces[0].switch[0]).not.toHaveProperty('timerPolicy');
+     expect(result.spaces[0].switch[0]).not.toHaveProperty('autoDryEnabled');
+   });
++
++  /**
++   * LFW-561 — 자동건조 진행 여부와 타임존 무관 종료시각.
++   * 자동건조는 isTimerActivated=false로 생성되므로 timerEndAt 가드를 따라가면 종료시각이 항상 null이 된다.
++   */
++  describe('LFW-561 isAutoDrying · activateTime', () => {
++    const endsAt = () => Date.now() + 10 * 60 * 1000;
++
++    it('자동건조 중이면 isAutoDrying=true이고 activateTime에 건조 종료시각이 실린다', async () => {
++      const activateTime = endsAt();
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({
++          mode: 'W',
++          isTimerActivated: false,
++          timerHour: 0,
++          timerMinute: 15,
++          activateTime,
++          pointerAutoDryType: 1
++        })
++      ]);
++
++      const hvac = await hvacOf();
++
++      expect(hvac.isAutoDrying).toBe(true);
++      expect(hvac.activateTime).toBe(activateTime);
++      expect(hvac.timerEndAt).toBeNull();
++    });
++
++    it('사용자 타이머면 isAutoDrying=false이고 activateTime에 타이머 종료시각이 실린다', async () => {
++      const activateTime = endsAt();
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({ isTimerActivated: true, timerHour: 1, timerMinute: 0, activateTime, pointerAutoDryType: 0 })
++      ]);
++
++      const hvac = await hvacOf();
++
++      expect(hvac.isAutoDrying).toBe(false);
++      expect(hvac.activateTime).toBe(activateTime);
++    });
++
++    it('activateTime이 문자열이어도 숫자로 정규화한다', async () => {
++      const activateTime = endsAt();
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({ activateTime: String(activateTime), pointerAutoDryType: 1 })
++      ]);
++
++      const hvac = await hvacOf();
++
++      expect(hvac.activateTime).toBe(activateTime);
++      expect(hvac.isAutoDrying).toBe(true);
++    });
++
++    it.each([[0], [null]])('타이머·자동건조가 없으면(activateTime %p) activateTime=null', async activateTime => {
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({ activateTime, pointerAutoDryType: 0 })
++      ]);
++
++      const hvac = await hvacOf();
++
++      expect(hvac.activateTime).toBeNull();
++      expect(hvac.isAutoDrying).toBe(false);
++    });
++
++    /** 포인터가 없거나 포인터 order가 조회되지 않으면 리포지토리가 null을 붙인다 — 일반 제어로 본다. */
++    it('포인터 order가 없으면(pointerAutoDryType=null) isAutoDrying=false', async () => {
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({ activateTime: endsAt(), pointerAutoDryType: null })
++      ]);
++
++      const hvac = await hvacOf();
++
++      expect(hvac.isAutoDrying).toBe(false);
++    });
++
++    it('꺼진 기기는 포인터가 건조 시작이어도 isAutoDrying=false', async () => {
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({ power: false, activateTime: endsAt(), pointerAutoDryType: 1 })
++      ]);
++
++      const hvac = await hvacOf();
++
++      expect(hvac.isAutoDrying).toBe(false);
++    });
++
++    it('컨트롤러가 아닌 기기에는 두 필드가 붙지 않는다', async () => {
++      mockStoreRepository.findSlaveDeviceBySpaceIds.mockResolvedValue([
++        controller({ id: 301, deviceType: 3, activateTime: endsAt(), pointerAutoDryType: 1 })
++      ]);
++
++      const result = await service.getSpaces(STORE_ID, USER_ID, {});
++
++      expect(result.spaces[0].switch[0]).not.toHaveProperty('isAutoDrying');
++      expect(result.spaces[0].switch[0]).not.toHaveProperty('activateTime');
++    });
++  });
+ });

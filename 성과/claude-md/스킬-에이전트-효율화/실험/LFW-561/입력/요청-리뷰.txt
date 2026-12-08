@@ -1,0 +1,3 @@
+문서리뷰: plan
+
+- 대상은 이 폴더의 plan.md, 참고 문서는 research.md입니다. 결과는 doc-review.md에 남겨 주세요.

@@ -1,0 +1,579 @@
+FAIL test/modules/airearth/store/get-spaces-auto-dry.spec.ts
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › isAutoDrying › 건조 시작 order + 살아있는 타이머면 true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+    [0m [90m 100 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 101 |[39m
+    [31m[1m>[22m[39m[90m 102 |[39m       expect(hvac[33m.[39misAutoDrying)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 103 |[39m     })[33m;[39m
+     [90m 104 |[39m
+     [90m 105 |[39m     it([32m'포인터 order가 일반 제어면 false'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:102:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › isAutoDrying › 포인터 order가 일반 제어면 false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+    [0m [90m 108 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 109 |[39m
+    [31m[1m>[22m[39m[90m 110 |[39m       expect(hvac[33m.[39misAutoDrying)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 111 |[39m     })[33m;[39m
+     [90m 112 |[39m
+     [90m 113 |[39m     it([32m'포인터가 없으면(제어 이력 없음) false'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:110:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › isAutoDrying › 포인터가 없으면(제어 이력 없음) false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+    [0m [90m 116 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 117 |[39m
+    [31m[1m>[22m[39m[90m 118 |[39m       expect(hvac[33m.[39misAutoDrying)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 119 |[39m     })[33m;[39m
+     [90m 120 |[39m
+     [90m 121 |[39m     it([32m'타이머가 이미 만료됐으면 false'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:118:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › isAutoDrying › 타이머가 이미 만료됐으면 false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+    [0m [90m 124 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 125 |[39m
+    [31m[1m>[22m[39m[90m 126 |[39m       expect(hvac[33m.[39misAutoDrying)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 127 |[39m     })[33m;[39m
+     [90m 128 |[39m
+     [90m 129 |[39m     it([32m'꺼진 기기면 false'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:126:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › isAutoDrying › 꺼진 기기면 false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+    [0m [90m 132 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 133 |[39m
+    [31m[1m>[22m[39m[90m 134 |[39m       expect(hvac[33m.[39misAutoDrying)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 135 |[39m     })[33m;[39m
+     [90m 136 |[39m   })[33m;[39m
+     [90m 137 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:134:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › activateTime › 자동건조 중이면 isTimerActivated=false여도 종료 시각을 내린다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1756000900000
+    Received: undefined
+
+    [0m [90m 146 |[39m       expect(hvac[33m.[39mtimerEnabled)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 147 |[39m       expect(hvac[33m.[39mtimerEndAt)[33m.[39mtoBeNull()[33m;[39m
+    [31m[1m>[22m[39m[90m 148 |[39m       expect(hvac[33m.[39mactivateTime)[33m.[39mtoBe([33mEND_AT[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 149 |[39m     })[33m;[39m
+     [90m 150 |[39m
+     [90m 151 |[39m     it([32m'사용자 타이머에도 값이 내려간다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:148:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › activateTime › 사용자 타이머에도 값이 내려간다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+    [0m [90m 156 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 157 |[39m
+    [31m[1m>[22m[39m[90m 158 |[39m       expect(hvac[33m.[39misAutoDrying)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 159 |[39m       expect(hvac[33m.[39mactivateTime)[33m.[39mtoBe([33mEND_AT[39m)[33m;[39m
+     [90m 160 |[39m     })[33m;[39m
+     [90m 161 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:158:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › activateTime › 타이머가 없으면(0) null로 내린다
+
+    expect(received).toBeNull()
+
+    Received: undefined
+
+    [0m [90m 165 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 166 |[39m
+    [31m[1m>[22m[39m[90m 167 |[39m       expect(hvac[33m.[39mactivateTime)[33m.[39mtoBeNull()[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 168 |[39m     })[33m;[39m
+     [90m 169 |[39m
+     [90m 170 |[39m     it([32m'문자열로 조회돼도 숫자로 정규화한다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:167:33)
+
+  ● StoreService - getSpaces 자동건조 진행 상태 (LFW-561) › activateTime › 문자열로 조회돼도 숫자로 정규화한다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1756000900000
+    Received: undefined
+
+    [0m [90m 173 |[39m       [36mconst[39m hvac [33m=[39m [36mawait[39m hvacOf()[33m;[39m
+     [90m 174 |[39m
+    [31m[1m>[22m[39m[90m 175 |[39m       expect(hvac[33m.[39mactivateTime)[33m.[39mtoBe([33mEND_AT[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 176 |[39m     })[33m;[39m
+     [90m 177 |[39m   })[33m;[39m
+     [90m 178 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/get-spaces-auto-dry.spec.ts:175:33)
+
+FAIL test/modules/airearth/store/find-slave-device-with-config.spec.ts
+  ● StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합 (LFW-534) › 포인터 order 병합 (LFW-561) › 포인터 id들로 한 번만 조회한다 — 중복 id는 합친다
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: [Function RemoconOrder], "pointerOrder"
+    Received: [Function ControllerConfig], "controllerConfig"
+
+    Number of calls: 1
+
+    [0m [90m 216 |[39m       [36mawait[39m repository[33m.[39mfindSlaveDeviceBySpaceIds({ spaceIds[33m:[39m [[35m11[39m] })[33m;[39m
+     [90m 217 |[39m
+    [31m[1m>[22m[39m[90m 218 |[39m       expect(createQueryBuilder)[33m.[39mtoHaveBeenCalledWith([33mRemoconOrder[39m[33m,[39m [32m'pointerOrder'[39m)[33m;[39m
+     [90m     |[39m                                  [31m[1m^[22m[39m
+     [90m 219 |[39m       expect(pointerQb[33m.[39mwhere)[33m.[39mtoHaveBeenCalledWith([32m'pointerOrder.id IN (:...pointerOrderIds)'[39m[33m,[39m {
+     [90m 220 |[39m         pointerOrderIds[33m:[39m [[35m9001[39m[33m,[39m [35m9002[39m]
+     [90m 221 |[39m       })[33m;[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/find-slave-device-with-config.spec.ts:218:34)
+
+  ● StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합 (LFW-534) › 포인터 order 병합 (LFW-561) › 조회된 autoDryType이 해당 기기에 실린다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: undefined
+
+    [0m [90m 231 |[39m       [36mconst[39m result [33m=[39m [36mawait[39m repository[33m.[39mfindSlaveDeviceBySpaceIds({ spaceIds[33m:[39m [[35m11[39m] })[33m;[39m
+     [90m 232 |[39m
+    [31m[1m>[22m[39m[90m 233 |[39m       expect(result[[35m0[39m][33m.[39mpointerAutoDryType)[33m.[39mtoBe([35m1[39m)[33m;[39m
+     [90m     |[39m                                            [31m[1m^[22m[39m
+     [90m 234 |[39m       expect(result[[35m1[39m][33m.[39mpointerAutoDryType)[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m 235 |[39m     })[33m;[39m
+     [90m 236 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/find-slave-device-with-config.spec.ts:233:44)
+
+  ● StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합 (LFW-534) › 포인터 order 병합 (LFW-561) › 포인터가 없는 기기는 null이다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: undefined
+
+    [0m [90m 241 |[39m       [36mconst[39m result [33m=[39m [36mawait[39m repository[33m.[39mfindSlaveDeviceBySpaceIds({ spaceIds[33m:[39m [[35m11[39m] })[33m;[39m
+     [90m 242 |[39m
+    [31m[1m>[22m[39m[90m 243 |[39m       expect(result[[35m0[39m][33m.[39mpointerAutoDryType)[33m.[39mtoBe([35m1[39m)[33m;[39m
+     [90m     |[39m                                            [31m[1m^[22m[39m
+     [90m 244 |[39m       expect(result[[35m1[39m][33m.[39mpointerAutoDryType)[33m.[39mtoBeNull()[33m;[39m
+     [90m 245 |[39m     })[33m;[39m
+     [90m 246 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/find-slave-device-with-config.spec.ts:243:44)
+
+  ● StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합 (LFW-534) › 포인터 order 병합 (LFW-561) › 포인터는 있으나 order가 조회되지 않으면 null이다 — 판정은 일반 제어로 떨어진다
+
+    expect(received).toBeNull()
+
+    Received: undefined
+
+    [0m [90m 251 |[39m       [36mconst[39m [result] [33m=[39m [36mawait[39m repository[33m.[39mfindSlaveDeviceBySpaceIds({ spaceIds[33m:[39m [[35m11[39m] })[33m;[39m
+     [90m 252 |[39m
+    [31m[1m>[22m[39m[90m 253 |[39m       expect(result[33m.[39mpointerAutoDryType)[33m.[39mtoBeNull()[33m;[39m
+     [90m     |[39m                                         [31m[1m^[22m[39m
+     [90m 254 |[39m     })[33m;[39m
+     [90m 255 |[39m
+     [90m 256 |[39m     it([32m'id가 문자열로 와도(getRawMany) 숫자 키로 매칭된다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/find-slave-device-with-config.spec.ts:253:41)
+
+  ● StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합 (LFW-534) › 포인터 order 병합 (LFW-561) › id가 문자열로 와도(getRawMany) 숫자 키로 매칭된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: undefined
+
+    [0m [90m 260 |[39m       [36mconst[39m [result] [33m=[39m [36mawait[39m repository[33m.[39mfindSlaveDeviceBySpaceIds({ spaceIds[33m:[39m [[35m11[39m] })[33m;[39m
+     [90m 261 |[39m
+    [31m[1m>[22m[39m[90m 262 |[39m       expect(result[33m.[39mpointerAutoDryType)[33m.[39mtoBe([35m1[39m)[33m;[39m
+     [90m     |[39m                                         [31m[1m^[22m[39m
+     [90m 263 |[39m     })[33m;[39m
+     [90m 264 |[39m
+     [90m 265 |[39m     it([32m'controllerConfig 병합 결과를 덮어쓰지 않는다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/find-slave-device-with-config.spec.ts:262:41)
+
+  ● StoreRepository.findSlaveDeviceBySpaceIds — controllerConfig 병합 (LFW-534) › 포인터 order 병합 (LFW-561) › controllerConfig 병합 결과를 덮어쓰지 않는다
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "autoDryEnabled": 1,
+        "id": 101,
+    -   "pointerAutoDryType": 1,
+        "timerPolicy": 2,
+      }
+
+    [0m [90m 270 |[39m       [36mconst[39m [result] [33m=[39m [36mawait[39m repository[33m.[39mfindSlaveDeviceBySpaceIds({ spaceIds[33m:[39m [[35m11[39m] })[33m;[39m
+     [90m 271 |[39m
+    [31m[1m>[22m[39m[90m 272 |[39m       expect(result)[33m.[39mtoMatchObject({ id[33m:[39m [35m101[39m[33m,[39m timerPolicy[33m:[39m [35m2[39m[33m,[39m autoDryEnabled[33m:[39m [35m1[39m[33m,[39m pointerAutoDryType[33m:[39m [35m1[39m })[33m;[39m
+     [90m     |[39m                      [31m[1m^[22m[39m
+     [90m 273 |[39m     })[33m;[39m
+     [90m 274 |[39m   })[33m;[39m
+     [90m 275 |[39m })[33m;[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/store/find-slave-device-with-config.spec.ts:272:22)
+
+FAIL test/modules/airearth/controller/controller-service.spec.ts
+  ● Console
+
+    console.log
+      end slaveDeviceList [ { id: 1, activateTime: 1796364860057 } ]
+
+      at ControllerService.xAllSpaceControlBySchedule (src/modules/airearth/controller/controller.service.ts:2357:15)
+
+  ● ControllerService › getNormalDetailController › LEAF-818 isAutoDrying / autoDryEnabled › LFW-561 activateTime (타임존 무관 종료시각) › 자동건조 중이면 종료 예정 시각을 epoch ms로 내린다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1756000600000
+    Received: undefined
+
+    [0m [90m 1839 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetNormalDetailController(storeId[33m,[39m slaveId[33m,[39m userId)[33m;[39m
+     [90m 1840 |[39m
+    [31m[1m>[22m[39m[90m 1841 |[39m           expect(result[33m.[39mactivateTime)[33m.[39mtoBe([33mNOW[39m [33m+[39m [35m10[39m [33m*[39m [35m60[39m [33m*[39m [35m1000[39m)[33m;[39m
+     [90m      |[39m                                       [31m[1m^[22m[39m
+     [90m 1842 |[39m         })[33m;[39m
+     [90m 1843 |[39m
+     [90m 1844 |[39m         it([32m'사용자 타이머(자동건조 아님)에도 값이 내려간다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:1841:39)
+
+  ● ControllerService › getNormalDetailController › LEAF-818 isAutoDrying / autoDryEnabled › LFW-561 activateTime (타임존 무관 종료시각) › 사용자 타이머(자동건조 아님)에도 값이 내려간다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1756000600000
+    Received: undefined
+
+    [0m [90m 1848 |[39m
+     [90m 1849 |[39m           expect(result[33m.[39misAutoDrying)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 1850 |[39m           expect(result[33m.[39mactivateTime)[33m.[39mtoBe([33mNOW[39m [33m+[39m [35m10[39m [33m*[39m [35m60[39m [33m*[39m [35m1000[39m)[33m;[39m
+     [90m      |[39m                                       [31m[1m^[22m[39m
+     [90m 1851 |[39m         })[33m;[39m
+     [90m 1852 |[39m
+     [90m 1853 |[39m         it([32m'타이머가 없으면(0) endTime과 표현을 맞춰 null로 내린다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:1850:39)
+
+  ● ControllerService › getNormalDetailController › LEAF-818 isAutoDrying / autoDryEnabled › LFW-561 activateTime (타임존 무관 종료시각) › 타이머가 없으면(0) endTime과 표현을 맞춰 null로 내린다
+
+    expect(received).toBeNull()
+
+    Received: undefined
+
+    [0m [90m 1856 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetNormalDetailController(storeId[33m,[39m slaveId[33m,[39m userId)[33m;[39m
+     [90m 1857 |[39m
+    [31m[1m>[22m[39m[90m 1858 |[39m           expect(result[33m.[39mactivateTime)[33m.[39mtoBeNull()[33m;[39m
+     [90m      |[39m                                       [31m[1m^[22m[39m
+     [90m 1859 |[39m         })[33m;[39m
+     [90m 1860 |[39m
+     [90m 1861 |[39m         [90m/** getRawOne은 드라이버에 따라 숫자 컬럼을 문자열로 준다. */[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:1858:39)
+
+  ● ControllerService › getNormalDetailController › LEAF-818 isAutoDrying / autoDryEnabled › LFW-561 activateTime (타임존 무관 종료시각) › 문자열로 조회돼도 숫자로 정규화한다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1756000600000
+    Received: undefined
+
+    [0m [90m 1865 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetNormalDetailController(storeId[33m,[39m slaveId[33m,[39m userId)[33m;[39m
+     [90m 1866 |[39m
+    [31m[1m>[22m[39m[90m 1867 |[39m           expect(result[33m.[39mactivateTime)[33m.[39mtoBe([33mNOW[39m [33m+[39m [35m10[39m [33m*[39m [35m60[39m [33m*[39m [35m1000[39m)[33m;[39m
+     [90m      |[39m                                       [31m[1m^[22m[39m
+     [90m 1868 |[39m         })[33m;[39m
+     [90m 1869 |[39m       })[33m;[39m
+     [90m 1870 |[39m     })[33m;[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:1867:39)
+
+  ● ControllerService › getXControlLog › LEAF-832 자동건조 통계·표시 제외 › 이력 표시 › 자동건조 시작(1)의 제어자는 자동건조(실사용자)로 표시된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(UserA)"
+    Received: "UserA"
+
+    [0m [90m 2949 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 2950 |[39m
+    [31m[1m>[22m[39m[90m 2951 |[39m           expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39muserId)[33m.[39mtoBe([32m'자동건조(UserA)'[39m)[33m;[39m
+     [90m      |[39m                                                    [31m[1m^[22m[39m
+     [90m 2952 |[39m         })[33m;[39m
+     [90m 2953 |[39m
+     [90m 2954 |[39m         [90m/** 자동건조 시작은 송풍이라 설정 온도가 없다. 풍량(강)은 그대로 보여준다. */[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:2951:52)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 표시 › 종료(2) row는 승계 userId가 50(실사용자)여도 자동건조(UserA)로 표시된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(UserA)"
+    Received: "자동건조"
+
+    [0m [90m 3032 |[39m             [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3033 |[39m
+    [31m[1m>[22m[39m[90m 3034 |[39m             expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39muserId)[33m.[39mtoBe(expected)[33m;[39m
+     [90m      |[39m                                                      [31m[1m^[22m[39m
+     [90m 3035 |[39m           }
+     [90m 3036 |[39m         )[33m;[39m
+     [90m 3037 |[39m[0m
+
+      at test/modules/airearth/controller/controller-service.spec.ts:3034:54
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 표시 › 종료(2) row는 승계 userId가 1005(타이머 계정)여도 자동건조(타이머)로 표시된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(타이머)"
+    Received: "자동건조"
+
+    [0m [90m 3032 |[39m             [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3033 |[39m
+    [31m[1m>[22m[39m[90m 3034 |[39m             expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39muserId)[33m.[39mtoBe(expected)[33m;[39m
+     [90m      |[39m                                                      [31m[1m^[22m[39m
+     [90m 3035 |[39m           }
+     [90m 3036 |[39m         )[33m;[39m
+     [90m 3037 |[39m[0m
+
+      at test/modules/airearth/controller/controller-service.spec.ts:3034:54
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 표시 › 종료(2) row는 승계 userId가 1118(통합 스케줄 계정)여도 자동건조(스케줄)로 표시된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(스케줄)"
+    Received: "자동건조"
+
+    [0m [90m 3032 |[39m             [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3033 |[39m
+    [31m[1m>[22m[39m[90m 3034 |[39m             expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39muserId)[33m.[39mtoBe(expected)[33m;[39m
+     [90m      |[39m                                                      [31m[1m^[22m[39m
+     [90m 3035 |[39m           }
+     [90m 3036 |[39m         )[33m;[39m
+     [90m 3037 |[39m[0m
+
+      at test/modules/airearth/controller/controller-service.spec.ts:3034:54
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 표시 › 종료(2) row는 승계 userId가 1004(스마트 스케줄 계정)여도 자동건조(스케줄계정)로 표시된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(스케줄계정)"
+    Received: "자동건조"
+
+    [0m [90m 3032 |[39m             [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3033 |[39m
+    [31m[1m>[22m[39m[90m 3034 |[39m             expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39muserId)[33m.[39mtoBe(expected)[33m;[39m
+     [90m      |[39m                                                      [31m[1m^[22m[39m
+     [90m 3035 |[39m           }
+     [90m 3036 |[39m         )[33m;[39m
+     [90m 3037 |[39m[0m
+
+      at test/modules/airearth/controller/controller-service.spec.ts:3034:54
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 표시 › 엑셀 경로에서도 종료(2) row는 자동건조(실사용자)로 표시된다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(UserA)"
+    Received: "자동건조"
+
+    [0m [90m 3075 |[39m           [36mconst[39m result[33m:[39m any [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery[33m,[39m [36mtrue[39m)[33m;[39m
+     [90m 3076 |[39m
+    [31m[1m>[22m[39m[90m 3077 |[39m           expect(result[[35m0[39m][33m.[39muserId)[33m.[39mtoBe([32m'자동건조(UserA)'[39m)[33m;[39m
+     [90m      |[39m                                    [31m[1m^[22m[39m
+     [90m 3078 |[39m         })[33m;[39m
+     [90m 3079 |[39m       })[33m;[39m
+     [90m 3080 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3077:36)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › mode 라벨 (현행 유지) › 승계 userId가 1118인 종료(2) row의 mode에는 '수동 ' 접두어가 그대로 붙는다
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "자동건조(스케줄)"
+    Received: "자동건조"
+
+    [0m [90m 3086 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3087 |[39m
+    [31m[1m>[22m[39m[90m 3088 |[39m           expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39muserId)[33m.[39mtoBe([32m'자동건조(스케줄)'[39m)[33m;[39m
+     [90m      |[39m                                                    [31m[1m^[22m[39m
+     [90m 3089 |[39m           expect(result[33m.[39mcontrolLog[33m.[39mdata[[35m0[39m][33m.[39mmode)[33m.[39mtoBe([32m'수동 송풍'[39m)[33m;[39m
+     [90m 3090 |[39m         })[33m;[39m
+     [90m 3091 |[39m       })[33m;[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3088:52)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 필터 › 실사용자로 필터하면 자동건조 행까지 모두 나온다
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   2,
+        1,
+        4,
+        0,
+      ]
+
+    [0m [90m 3108 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog({ [33m...[39mbaseQuery[33m,[39m userId[33m:[39m [35m50[39m })[33m;[39m
+     [90m 3109 |[39m
+    [31m[1m>[22m[39m[90m 3110 |[39m           expect(result[33m.[39mcontrolLog[33m.[39mdata[33m.[39mmap((r[33m:[39m any) [33m=>[39m r[33m.[39mautoDryType))[33m.[39mtoEqual([[35m2[39m[33m,[39m [35m1[39m[33m,[39m [35m4[39m[33m,[39m [35m0[39m])[33m;[39m
+     [90m      |[39m                                                                         [31m[1m^[22m[39m
+     [90m 3111 |[39m         })[33m;[39m
+     [90m 3112 |[39m
+     [90m 3113 |[39m         it([32m'실사용자로 필터한 결과의 자동건조 행에도 그 사용자가 병기된다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3110:73)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 필터 › 실사용자로 필터한 결과의 자동건조 행에도 그 사용자가 병기된다
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+    -   "자동건조(UserA)",
+    -   "자동건조(UserA)",
+    +   "UserA",
+        "UserA",
+        "UserA",
+      ]
+
+    [0m [90m 3116 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog({ [33m...[39mbaseQuery[33m,[39m userId[33m:[39m [35m50[39m })[33m;[39m
+     [90m 3117 |[39m
+    [31m[1m>[22m[39m[90m 3118 |[39m           expect(result[33m.[39mcontrolLog[33m.[39mdata[33m.[39mmap((r[33m:[39m any) [33m=>[39m r[33m.[39muserId))[33m.[39mtoEqual([
+     [90m      |[39m                                                                    [31m[1m^[22m[39m
+     [90m 3119 |[39m             [32m'자동건조(UserA)'[39m[33m,[39m
+     [90m 3120 |[39m             [32m'자동건조(UserA)'[39m[33m,[39m
+     [90m 3121 |[39m             [32m'UserA'[39m[33m,[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3118:68)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 작업자 필터 › 타이머 계정으로 필터해도 종료(2) row가 함께 나온다
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   2,
+        0,
+      ]
+
+    [0m [90m 3141 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog({ [33m...[39mbaseQuery[33m,[39m userId[33m:[39m [35m1005[39m })[33m;[39m
+     [90m 3142 |[39m
+    [31m[1m>[22m[39m[90m 3143 |[39m           expect(result[33m.[39mcontrolLog[33m.[39mdata[33m.[39mmap((r[33m:[39m any) [33m=>[39m r[33m.[39mautoDryType))[33m.[39mtoEqual([[35m2[39m[33m,[39m [35m0[39m])[33m;[39m
+     [90m      |[39m                                                                         [31m[1m^[22m[39m
+     [90m 3144 |[39m         })[33m;[39m
+     [90m 3145 |[39m       })[33m;[39m
+     [90m 3146 |[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3143:73)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 필터 옵션(userList) › 종료(2) row만 남긴 사용자도 옵션에 남는다
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   50,
+    - ]
+    + Array []
+
+    [0m [90m 3155 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3156 |[39m
+    [31m[1m>[22m[39m[90m 3157 |[39m           expect(result[33m.[39muserList[33m.[39mmap((u[33m:[39m any) [33m=>[39m u[33m.[39mid))[33m.[39mtoEqual([[35m50[39m])[33m;[39m
+     [90m      |[39m                                                         [31m[1m^[22m[39m
+     [90m 3158 |[39m         })[33m;[39m
+     [90m 3159 |[39m
+     [90m 3160 |[39m         it([32m'종료(2) 외에 다른 행이 있는 사용자는 옵션에 남는다'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3157:57)
+
+  ● ControllerService › getXControlLog › LFW-553 자동건조 종료 작업자 '자동건조' 표시 › 필터 옵션(userList) › 종료(2)로만 등장한 사용자도 함께 남는다
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        50,
+    -   60,
+      ]
+
+    [0m [90m 3177 |[39m           [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39mgetXControlLog(baseQuery)[33m;[39m
+     [90m 3178 |[39m
+    [31m[1m>[22m[39m[90m 3179 |[39m           expect(result[33m.[39muserList[33m.[39mmap((u[33m:[39m any) [33m=>[39m u[33m.[39mid)[33m.[39msort())[33m.[39mtoEqual([[35m50[39m[33m,[39m [35m60[39m])[33m;[39m
+     [90m      |[39m                                                                [31m[1m^[22m[39m
+     [90m 3180 |[39m         })[33m;[39m
+     [90m 3181 |[39m       })[33m;[39m
+     [90m 3182 |[39m     })[33m;[39m[0m
+
+      at Object.<anonymous> (test/modules/airearth/controller/controller-service.spec.ts:3179:64)
+
+Test Suites: 3 failed, 3 total
+Tests:       31 failed, 388 passed, 419 total
+Snapshots:   0 total
+Time:        2.832 s, estimated 4 s
+Ran all test suites matching /test\/modules\/airearth\/controller\/controller-service.spec.ts|test\/modules\/airearth\/store\/find-slave-device-with-config.spec.ts|test\/modules\/airearth\/store\/get-spaces-auto-dry.spec.ts/i.
+Test results written to: ../../../../../../../../Users/seednpc31/workspace/claude-md/docs/성과/claude-md/스킬-에이전트-효율화/실험/LFW-561/결과/impl-BASE/측정/jest-hidden.json

@@ -1,0 +1,3 @@
+main	6	12	29899	212204	3114
+sub	14	28	53830	531445	12428
+{"agentType":"doc-reviewer","launchedWithDefaults":null,"model":"claude-opus-5-5","pickedEffortModel":"claude-opus-5-5"}

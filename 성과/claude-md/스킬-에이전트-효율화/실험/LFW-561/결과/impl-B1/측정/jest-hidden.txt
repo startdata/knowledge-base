@@ -1,0 +1,17 @@
+PASS test/modules/airearth/store/get-spaces-auto-dry.spec.ts
+PASS test/modules/airearth/store/find-slave-device-with-config.spec.ts
+PASS test/modules/airearth/controller/controller-service.spec.ts
+  ● Console
+
+    console.log
+      end slaveDeviceList [ { id: 1, activateTime: 1796364933449 } ]
+
+      at ControllerService.xAllSpaceControlBySchedule (src/modules/airearth/controller/controller.service.ts:2359:15)
+
+
+Test Suites: 3 passed, 3 total
+Tests:       419 passed, 419 total
+Snapshots:   0 total
+Time:        2.748 s, estimated 4 s
+Ran all test suites matching /test\/modules\/airearth\/controller\/controller-service.spec.ts|test\/modules\/airearth\/store\/find-slave-device-with-config.spec.ts|test\/modules\/airearth\/store\/get-spaces-auto-dry.spec.ts/i.
+Test results written to: ../../../../../../../../Users/seednpc31/workspace/claude-md/docs/성과/claude-md/스킬-에이전트-효율화/실험/LFW-561/결과/impl-B1/측정/jest-hidden.json
